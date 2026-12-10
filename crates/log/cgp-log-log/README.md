@@ -1,0 +1,57 @@
+# cgp-log-log
+
+`cgp-log-log` lets a Context-Generic Programming (CGP) context send its log calls to the
+[`log`](https://docs.rs/log) crate. A context picks a logging backend through its wiring, and this
+crate provides the one for `log`, so the same logging code can write to `log` in one context and to
+another library in the next.
+
+The crate is in development against `cgp`'s `v0.9.0` branch and is not yet published.
+
+## Wiring the backend
+
+A context wires `LogToLog` for both logging components, the filter and the logger, and wires the
+fields it adds to every call, here none:
+
+```rust
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
+};
+use cgp::prelude::*;
+use cgp_log_log::LogToLog;
+
+#[derive(HasField)]
+pub struct App {
+    pub name: String,
+}
+
+delegate_components! {
+    App {
+        [LoggerComponent, LogFilterComponent]: LogToLog,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+
+#[cgp_fn]
+#[handle_log]
+fn greet(&self, #[implicit] name: &str) {
+    log_info!(user_id = 42u64; "Hello, {name}!");
+}
+
+App { name: "Ada".to_owned() }.greet();
+```
+
+Each call that the global logger admits reaches it as a record with the call's level, target,
+module path, file, line, and message, and with its fields as the record's key-values: the context's
+common fields first, then the call's own. Numbers, booleans, strings, and errors keep their types,
+an absent `LogOption` leaves its key out, and every other value is recorded as text.
+
+## Filtering
+
+A filtered call evaluates none of its fields or format arguments, because the logging macros ask the
+filter before they build the record. `LogToLog`'s filter checks `log`'s maximum levels and then asks
+the global logger's `enabled`, as `log`'s `log_enabled!` macro does, so a logger that drops a call by
+its target, as `env_logger` can, stops it before its fields are evaluated.
+
+`LogToLog`'s logger trusts the filter's answer. A context that wires the filter to another provider,
+or that calls the logger directly, wires `LogToLog<true>` instead, whose logger repeats `log`'s level
+checks before it builds the record. The logger then filters the record it receives in either case.

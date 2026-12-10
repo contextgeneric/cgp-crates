@@ -1,0 +1,61 @@
+//! `LogToLog`, the provider that a context wires for `CanFilterLog` and `CanLog`.
+
+use cgp::core::log::{
+    HasCommonLogFields, LogEvent, LogEventWithContext, LogFilter, LogFilterComponent, LogSite,
+    Logger, LoggerComponent,
+};
+use cgp::prelude::*;
+
+use crate::AsLogLevel;
+use crate::record::{enabled, record};
+
+/// The `log` backend, a provider of `LogFilter` and of `Logger` for `LogEvent` and
+/// `LogEventWithContext`.
+///
+/// Its filter checks `log`'s level filters and asks the global logger's `enabled`, as `log`'s
+/// `log_enabled!` macro does, so a call that the logger rejects by its target evaluates nothing.
+/// `RECHECK` decides whether `log` repeats the level checks that `log`'s own macros make: by
+/// default it trusts its caller to have asked `log_enabled`, as the magic macros do, and
+/// `LogToLog<true>` repeats them, for a context whose filter is wired to another provider or that
+/// calls `log` directly. Either way the logger filters the record it receives.
+///
+/// A context that logs through it from a function with a receiver also wires
+/// `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it has no common fields.
+pub struct LogToLog<const RECHECK: bool = false>;
+
+#[cgp_impl(LogToLog<RECHECK>)]
+impl<L, const RECHECK: bool> LogFilter<L>
+where
+    L: AsLogLevel,
+{
+    fn log_enabled(level: &L, site: &'static LogSite, _keys: &[&'static str]) -> bool {
+        enabled(level.log_level(), site.target)
+    }
+}
+
+/// A call without a receiver has no context to ask for the common fields, so its record carries
+/// only the call's own.
+#[cgp_impl(LogToLog<RECHECK>)]
+impl<'a, L, const RECHECK: bool> Logger<L, LogEvent<'a>>
+where
+    L: AsLogLevel,
+{
+    fn log(level: L, event: LogEvent<'a>) {
+        record::<RECHECK>(level.log_level(), &[], &[], event)
+    }
+}
+
+/// A call with a receiver records the context's common fields ahead of its own.
+#[cgp_impl(LogToLog<RECHECK>)]
+#[uses(HasCommonLogFields)]
+impl<'a, L, const RECHECK: bool> Logger<L, LogEventWithContext<'a, Self>>
+where
+    L: AsLogLevel,
+{
+    fn log(level: L, event: LogEventWithContext<'a, Self>) {
+        let level = level.log_level();
+        event.context.with_common_log_values(|common| {
+            record::<RECHECK>(level, Self::COMMON_LOG_KEYS, common, event.event)
+        })
+    }
+}

@@ -3,6 +3,7 @@
 resolver = "3"
 
 members = [
+    "crates/log/cgp-log-log",
     "crates/log/cgp-log-tracing",
 
     "crates/tests/cgp-log-tracing-tests",
@@ -22,6 +23,7 @@ categories      = ["rust-patterns"]
 # `cgp`'s `v0.9.0` branch, until `cgp` 0.9.0 is published.
 cgp                 = { git = "https://github.com/contextgeneric/cgp", branch = "v0.9.0" }
 
+cgp-log-log         = { version = "0.1.0", path = "./crates/log/cgp-log-log" }
 cgp-log-tracing     = { version = "0.1.0", path = "./crates/log/cgp-log-tracing" }
 
 tracing             = { version = "0.1.44", default-features = false, features = ["std"] }

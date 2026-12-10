@@ -11,7 +11,8 @@ for the libraries it uses, and the `cgp` crate stays free of their dependencies.
 The crates are grouped by family, each in a directory of its own under `crates/`:
 
 - **Logging backends** in `crates/log/`: `cgp-log-tracing` sends a context's log calls to
-  [`tracing`](https://docs.rs/tracing).
+  [`tracing`](https://docs.rs/tracing), and `cgp-log-log` sends them to
+  [`log`](https://docs.rs/log).
 
 End-to-end tests, which run a crate under its library's real implementations, sit in unpublished
 crates under `crates/tests/`: `cgp-log-tracing-tests` runs the `tracing` backend under
