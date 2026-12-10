@@ -1,13 +1,16 @@
-//! A `tracing` subscriber that records each event it receives, for the integration tests.
+//! The integration tests' shared fixtures: a `tracing` subscriber that records each event it
+//! receives, the helpers that install it, and a provider of common fields.
 
 use core::fmt::Debug;
 use core::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
+use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::prelude::*;
 use tracing_core::field::{Field, Visit};
 use tracing_core::span::{Attributes, Id, Record};
 use tracing_core::subscriber::Interest;
-use tracing_core::{Event, Level, Metadata, Subscriber};
+use tracing_core::{Dispatch, Event, Level, Metadata, Subscriber, dispatcher};
 
 /// An event as the subscriber received it: its metadata's level, target, location, and field
 /// names, its message, and each other field as `key=kind:value`, where the kind names the
@@ -174,4 +177,31 @@ impl Visit for FieldVisitor {
                 .push(format!("{}=debug:{value:?}", field.name()));
         }
     }
+}
+
+/// The common fields of a context with a `request_id` field: that field alone, under its name.
+#[cgp_impl(new RequestIdFields)]
+impl CommonLogFieldsGetter {
+    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
+
+    fn with_common_log_values<R>(
+        &self,
+        #[implicit] request_id: &u64,
+        f: impl FnOnce(&[&dyn LogValue]) -> R,
+    ) -> R {
+        f(&[request_id])
+    }
+}
+
+/// Admits every event.
+pub fn accept_all(_: &Metadata<'_>) -> bool {
+    true
+}
+
+/// Runs `f` with a recorder as the thread's subscriber, and returns the recorder.
+pub fn record_with(enabled: fn(&Metadata<'_>) -> bool, f: impl FnOnce()) -> Arc<Recorder> {
+    let recorder = Arc::new(Recorder::sometimes(enabled));
+    let dispatch = Dispatch::from(recorder.clone());
+    dispatcher::with_default(&dispatch, f);
+    recorder
 }

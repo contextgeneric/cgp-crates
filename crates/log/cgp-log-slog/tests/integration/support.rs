@@ -1,8 +1,11 @@
-//! A `slog` drain that captures each record it receives, for the integration tests.
+//! The integration tests' shared fixtures: a `slog` drain that captures each record it receives,
+//! the loggers over it, and a provider of common fields.
 
 use std::fmt::Arguments;
 use std::sync::{Arc, Mutex};
 
+use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::prelude::*;
 use slog::{Drain, Key, Level, Never, OwnedKVList, Record, Serializer};
 
 /// A record as the drain received it: its level, tag, module, file, line, message, and each
@@ -135,5 +138,19 @@ impl Serializer for Fields {
 
     fn emit_error(&mut self, key: Key, error: &(dyn std::error::Error + 'static)) -> slog::Result {
         self.push(key, "error", error)
+    }
+}
+
+/// The common fields of a context with a `request_id` field: that field alone, under its name.
+#[cgp_impl(new RequestIdFields)]
+impl CommonLogFieldsGetter {
+    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
+
+    fn with_common_log_values<R>(
+        &self,
+        #[implicit] request_id: &u64,
+        f: impl FnOnce(&[&dyn LogValue]) -> R,
+    ) -> R {
+        f(&[request_id])
     }
 }

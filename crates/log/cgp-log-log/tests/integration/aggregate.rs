@@ -4,7 +4,7 @@
 use cgp::prelude::*;
 use cgp_log_log::LogToLogComponents;
 
-use super::recording::{RequestIdFields, logger};
+use super::support::{RequestIdFields, logger};
 
 /// A context wired to the aggregate provider with its default fields. It holds a `request_id`,
 /// which those fields leave out.

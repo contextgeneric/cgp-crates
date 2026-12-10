@@ -1,10 +1,13 @@
-//! A `log` logger that captures each record it receives, for the integration tests.
+//! The integration tests' shared fixtures: a `log` logger that captures each record it receives,
+//! the function that installs it, and a provider of common fields.
 //!
 //! `log::set_logger` may be called once in a process, so every test in a binary shares the one
 //! logger that [`capture`] installs, and each test reads only the records of its own targets.
 
 use std::sync::{Mutex, OnceLock};
 
+use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::prelude::*;
 use log::kv::{self, Key, VisitSource, VisitValue};
 use log::{Level, LevelFilter, Log, Metadata, Record};
 
@@ -150,4 +153,24 @@ impl<'v> VisitValue<'v> for Kind {
     ) -> Result<(), kv::Error> {
         self.visit_error(err)
     }
+}
+
+/// The common fields of a context with a `request_id` field: that field alone, under its name.
+#[cgp_impl(new RequestIdFields)]
+impl CommonLogFieldsGetter {
+    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
+
+    fn with_common_log_values<R>(
+        &self,
+        #[implicit] request_id: &u64,
+        f: impl FnOnce(&[&dyn LogValue]) -> R,
+    ) -> R {
+        f(&[request_id])
+    }
+}
+
+/// The capturing logger, which rejects the target of `log_quiet`. Every test in the binary takes
+/// the logger through it, since the first call fixes the rejected targets.
+pub fn logger() -> &'static Capture {
+    capture(LevelFilter::Trace, &["recording::quiet"])
 }

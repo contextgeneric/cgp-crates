@@ -7,14 +7,14 @@ use core::cell::Cell;
 use core::fmt;
 
 use cgp::core::log::{
-    CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogFilterComponent, LogOption,
-    LogPrimitive, LogValue, LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
+    CommonLogFieldsGetterComponent, LogFilterComponent, LogOption, LogPrimitive, LogValue,
+    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
-use log::{Level, LevelFilter};
+use log::Level;
 
-use super::support::{Capture, capture};
+use super::support::{RequestIdFields, logger};
 
 #[derive(HasField)]
 pub struct LogApp {
@@ -25,19 +25,6 @@ delegate_components! {
     LogApp {
         [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
-    }
-}
-
-#[cgp_impl(new RequestIdFields)]
-impl CommonLogFieldsGetter {
-    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
-
-    fn with_common_log_values<R>(
-        &self,
-        #[implicit] request_id: &u64,
-        f: impl FnOnce(&[&dyn LogValue]) -> R,
-    ) -> R {
-        f(&[request_id])
     }
 }
 
@@ -114,12 +101,6 @@ fn log_at_runtime(&self, level: AnyLogLevel) {
 #[handle_log]
 fn log_quiet(&self, counter: &Counter) {
     log_info!(target: "recording::quiet", n = counter.bump(); "quiet {}", counter.bump());
-}
-
-/// The capturing logger, which rejects the target of `log_quiet`. Every test in the binary takes
-/// the logger through it, since the first call fixes the rejected targets.
-pub fn logger() -> &'static Capture {
-    capture(LevelFilter::Trace, &["recording::quiet"])
 }
 
 fn log_app() -> LogApp {

@@ -8,15 +8,15 @@ use core::cell::Cell;
 use core::fmt;
 
 use cgp::core::log::{
-    CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LevelInfo, LogEvent, LogFields,
-    LogFilterComponent, LogOption, LogPrimitive, LogSite, LogValue, LoggerComponent,
-    LoggerWithContextComponent, NoCommonLogFields,
+    CommonLogFieldsGetterComponent, LevelInfo, LogEvent, LogFields, LogFilterComponent, LogOption,
+    LogPrimitive, LogSite, LogValue, LoggerComponent, LoggerWithContextComponent,
+    NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
-use tracing_core::{Dispatch, Level, Metadata, dispatcher};
+use tracing_core::{Level, Metadata};
 
-use super::support::Recorder;
+use super::support::{RequestIdFields, accept_all, record_with};
 
 #[derive(HasField)]
 pub struct TracingApp {
@@ -27,19 +27,6 @@ delegate_components! {
     TracingApp {
         [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToTracing,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
-    }
-}
-
-#[cgp_impl(new RequestIdFields)]
-impl CommonLogFieldsGetter {
-    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
-
-    fn with_common_log_values<R>(
-        &self,
-        #[implicit] request_id: &u64,
-        f: impl FnOnce(&[&dyn LogValue]) -> R,
-    ) -> R {
-        f(&[request_id])
     }
 }
 
@@ -143,20 +130,8 @@ fn log_quiet(&self, counter: &Counter) {
     log_info!(target: "recording::quiet", n = counter.bump(); "quiet {}", counter.bump());
 }
 
-fn accept_all(_: &Metadata<'_>) -> bool {
-    true
-}
-
 fn reject_quiet_targets(metadata: &Metadata<'_>) -> bool {
     metadata.target() != "recording::quiet" && metadata.target() != "recording::direct_rejected"
-}
-
-/// Runs `f` with a recorder as the thread's subscriber, and returns the recorder.
-fn record_with(enabled: fn(&Metadata<'_>) -> bool, f: impl FnOnce()) -> std::sync::Arc<Recorder> {
-    let recorder = std::sync::Arc::new(Recorder::sometimes(enabled));
-    let dispatch = Dispatch::from(recorder.clone());
-    dispatcher::with_default(&dispatch, f);
-    recorder
 }
 
 fn tracing_app() -> TracingApp {

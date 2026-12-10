@@ -1,14 +1,10 @@
 //! `LogToTracingComponents` wired at `@cgp.core.log` alone, by a context that joins
 //! `DefaultNamespace`, with the default common fields and with a context's own.
 
-use std::sync::Arc;
-
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracingComponents;
-use tracing_core::{Dispatch, Metadata, dispatcher};
 
-use super::recording::RequestIdFields;
-use super::support::Recorder;
+use super::support::{RequestIdFields, accept_all, record_with};
 
 /// A context wired to the aggregate provider with its default fields. It holds a `request_id`,
 /// which those fields leave out.
@@ -51,18 +47,6 @@ fn log_aggregated_startup() {
     log_warn!(target: "aggregate::static", pid = 7u32; "started");
 }
 
-fn accept_all(_: &Metadata<'_>) -> bool {
-    true
-}
-
-/// Runs `f` with a recorder as the thread's subscriber, and returns the recorder.
-fn record_with(f: impl FnOnce()) -> Arc<Recorder> {
-    let recorder = Arc::new(Recorder::sometimes(accept_all));
-    let dispatch = Dispatch::from(recorder.clone());
-    dispatcher::with_default(&dispatch, f);
-    recorder
-}
-
 // Property: for a context that joins `DefaultNamespace` and wires `@cgp.core.log` to
 //   `LogToTracingComponents` with its default fields, a call with a receiver and one without reach
 //   tracing with the call's own fields alone, and their callsites name no common field.
@@ -71,7 +55,7 @@ fn record_with(f: impl FnOnce()) -> Arc<Recorder> {
 // path reaches its own entries; the recorder admits every target.
 #[test]
 fn default_fields_add_no_common_field() {
-    let recorder = record_with(|| {
+    let recorder = record_with(accept_all, || {
         DefaultFieldsApp { request_id: 7 }.log_aggregated();
         DefaultFieldsApp::log_aggregated_startup();
     });
@@ -101,7 +85,9 @@ fn default_fields_add_no_common_field() {
 // the context's `request_id`; the recorder admits "aggregate::context".
 #[test]
 fn fields_parameter_adds_the_context_fields() {
-    let recorder = record_with(|| OwnFieldsApp { request_id: 7 }.log_aggregated());
+    let recorder = record_with(accept_all, || {
+        OwnFieldsApp { request_id: 7 }.log_aggregated()
+    });
 
     assert_eq!(
         recorder.received("aggregate::context")[0].fields,

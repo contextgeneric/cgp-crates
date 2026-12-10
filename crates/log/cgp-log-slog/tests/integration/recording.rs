@@ -9,9 +9,9 @@ use std::sync::OnceLock;
 
 use cgp::core::field::impls::UseField;
 use cgp::core::log::{
-    CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields,
-    LogFilterComponent, LogOption, LogPrimitive, LogSite, LogValue, LoggerComponent,
-    LoggerWithContextComponent, NoCommonLogFields,
+    CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields, LogFilterComponent, LogOption,
+    LogPrimitive, LogSite, LogValue, LoggerComponent, LoggerWithContextComponent,
+    NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_slog::{
@@ -19,7 +19,7 @@ use cgp_log_slog::{
 };
 use slog::Level;
 
-use super::support::{Capture, filtered_logger, logger};
+use super::support::{Capture, RequestIdFields, filtered_logger, logger};
 
 #[derive(HasField)]
 pub struct SlogApp {
@@ -32,19 +32,6 @@ delegate_components! {
         [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
-    }
-}
-
-#[cgp_impl(new RequestIdFields)]
-impl CommonLogFieldsGetter {
-    const COMMON_LOG_KEYS: &'static [&'static str] = &["request_id"];
-
-    fn with_common_log_values<R>(
-        &self,
-        #[implicit] request_id: &u64,
-        f: impl FnOnce(&[&dyn LogValue]) -> R,
-    ) -> R {
-        f(&[request_id])
     }
 }
 
