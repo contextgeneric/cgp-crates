@@ -63,8 +63,9 @@ through `LogToSlog` needs to wire it.
 The logging macros ask the filter before they evaluate a call's fields, but the filter has no
 context value and so cannot reach the context's logger. It checks only `slog`'s compile-time
 maximum level, as `slog`'s own macros do, which without `slog`'s level features is DEBUG in a debug
-build and INFO in a release build. The logger's drains filter each record afterwards. A call that a drain drops has
-therefore already evaluated its fields and format arguments, as it has under `slog`'s own macros.
+build and INFO in a release build. The logger's drains filter each record afterwards, so a call that
+a drain drops has already evaluated its fields and format arguments, as it has under `slog`'s own
+macros.
 
 `LogToSlog`'s logger trusts the filter's answer. A context that wires the filter to another provider,
 or that calls the logger directly, wires `LogToSlog<true>` instead, whose logger repeats the

@@ -7,8 +7,9 @@ use cgp_log_log_tests::{App, Counter, LogAdmitted, LogDropped, install_env_logge
 // Sample: one DEBUG call at a target the directive admits and one at a target the default rejects,
 //   the two classes a target directive separates.
 // Relies on: `LogToLog`'s filter asks the logger's `enabled` (its integration tests).
-// Reaches: `env_logger` sets `log`'s maximum level to DEBUG for the admitted target, so both calls
-//   pass the level check and reach the logger's `enabled`, which decides by target.
+// Reaches: `env_logger` sets `log`'s global maximum level to DEBUG, the most verbose level its
+//   directives name, so both calls pass the level check and reach the logger's `enabled`, which
+//   decides by target.
 #[test]
 fn target_directive_drops_a_call_before_its_fields_run() {
     let buffer = install_env_logger("warn,e2e::admitted=debug");
