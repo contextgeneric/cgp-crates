@@ -20,6 +20,10 @@ use crate::CachedInterest;
 ///
 /// `DefaultCallsite::new` needs the metadata first, while the metadata's `FieldSet` names the
 /// callsite, so the callsite holds its metadata in a `OnceLock` filled after it has an address.
+///
+/// Invariant: once `meta` is set, its `FieldSet` names this callsite, which `tracing` requires of
+/// every value set built from it, and `interest` holds a code that `CachedInterest::code` gives.
+/// The fields are private, so only `new_callsites`, `callsite_in`, and `set_interest` set them.
 pub struct SiteCallsite {
     meta: OnceLock<Metadata<'static>>,
     interest: AtomicU8,
@@ -53,6 +57,11 @@ impl Callsite for SiteCallsite {
 /// A log site's callsites, one per level, built once per site and set of common keys, and
 /// leaked. A site logged at a level chosen at runtime uses several; a site at a static level uses
 /// one.
+///
+/// Invariant: `names[0] == "message"`, and the metadata of `by_level[i]`, once set, has the level
+/// at index `i` and the field names `names`, so an event's first value is its message and each
+/// level's events reach the callsite of that level. The fields are private, so only
+/// `new_callsites` and `callsite_in` set them.
 pub struct SiteCallsites {
     names: &'static [&'static str],
     name: &'static str,

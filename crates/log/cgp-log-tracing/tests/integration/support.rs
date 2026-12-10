@@ -25,11 +25,11 @@ pub struct Received {
 }
 
 /// Records events, answers `register_callsite` and `enabled` by the functions it holds, and counts
-/// both calls for the targets that start with `counted`.
+/// both calls for the targets that start with `counted`, when it is set.
 pub struct Recorder {
     pub interest: fn(&Metadata<'_>) -> Interest,
     pub enabled: fn(&Metadata<'_>) -> bool,
-    pub counted: &'static str,
+    pub counted: Option<&'static str>,
     pub registrations: AtomicUsize,
     pub enabled_calls: AtomicUsize,
     pub received: Mutex<Vec<Received>>,
@@ -39,15 +39,15 @@ impl Recorder {
     /// A recorder that asks `enabled` for every event, so that other tests' subscribers, which
     /// answer the same, cannot change what its thread records.
     pub fn sometimes(enabled: fn(&Metadata<'_>) -> bool) -> Self {
-        Self::new(|_| Interest::sometimes(), enabled, "")
+        Self::new(|_| Interest::sometimes(), enabled, None)
     }
 
     /// A recorder that answers `register_callsite` with `interest` and `enabled` with `enabled`,
-    /// counting both calls for the targets that start with `counted`, or none when it is empty.
+    /// counting both calls for the targets that start with `counted`, or none when it is `None`.
     pub fn new(
         interest: fn(&Metadata<'_>) -> Interest,
         enabled: fn(&Metadata<'_>) -> bool,
-        counted: &'static str,
+        counted: Option<&'static str>,
     ) -> Self {
         Self {
             interest,
@@ -71,7 +71,8 @@ impl Recorder {
     }
 
     fn counts(&self, metadata: &Metadata<'_>) -> bool {
-        !self.counted.is_empty() && metadata.target().starts_with(self.counted)
+        self.counted
+            .is_some_and(|prefix| metadata.target().starts_with(prefix))
     }
 }
 

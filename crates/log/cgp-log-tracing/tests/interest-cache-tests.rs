@@ -75,7 +75,7 @@ fn cached_interest_decides_without_enabled_and_each_callsite_registers_once() {
     let recorder = Arc::new(Recorder::new(
         interest_by_target,
         enabled_by_target,
-        "cache::",
+        Some("cache::"),
     ));
     let counter = Counter(Cell::new(0));
     dispatcher::with_default(&Dispatch::from(recorder.clone()), || {

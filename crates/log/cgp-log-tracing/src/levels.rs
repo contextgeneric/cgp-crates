@@ -1,3 +1,5 @@
+//! The `tracing` level of each log level that the backend serves.
+
 use cgp::core::log::{AnyLogLevel, LevelDebug, LevelError, LevelInfo, LevelTrace, LevelWarn};
 use tracing_core::Level;
 
