@@ -12,7 +12,7 @@ use cgp::prelude::*;
 use cgp_log_slog::{LogToSlog, SlogLoggerGetterComponent};
 use slog::Drain;
 
-/// A context that joins `DefaultNamespace` and wires `LogToSlog` for the logger and the filter by
+/// A context that joins `DefaultNamespace` and wires `LogToSlog` for both loggers and the filter by
 /// their paths, logging to the logger it holds, without common fields.
 #[derive(HasField)]
 pub struct App {

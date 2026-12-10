@@ -12,15 +12,19 @@ use crate::{AsSlogLevel, HasGlobalSlogLogger, HasSlogLogger};
 /// The `slog` backend, a provider of `LogFilter`, `Logger`, and `LoggerWithContext`.
 ///
 /// `slog` keeps its loggers in values that a context holds, so the filter, which lacks a context
-/// value, checks only `slog`'s compile-time maximum level; the logger's drains filter the record in
-/// `log`, after the call's fields have been evaluated. `RECHECK` decides whether `log` repeats that
-/// maximum level and asks the logger's `is_enabled` before it builds the record: by default it
-/// trusts its caller to have asked `log_enabled`, and `LogToSlog<true>` repeats both checks.
+/// value, checks only `slog`'s compile-time maximum level, and the `slog::Logger`'s drains filter
+/// each record after the call's fields have been evaluated. `RECHECK` decides whether the backend's
+/// loggers repeat that maximum level and ask the `slog::Logger`'s `is_enabled` before they build
+/// the record: by default they trust their caller to have asked `log_enabled`, and
+/// `LogToSlog<true>` repeats both checks.
 ///
 /// A context that logs through it from a function with a receiver wires `HasSlogLogger` and its
 /// common fields, and one that logs from a function without a receiver wires `HasGlobalSlogLogger`;
 /// in `DefaultNamespace` the getters sit at `@cgp.log.slog` and the common fields at
 /// `@cgp.core.log.fields`.
+///
+/// A context in `DefaultNamespace` can wire it and its common fields in one entry through
+/// [`LogToSlogComponents`](crate::LogToSlogComponents).
 pub struct LogToSlog<const RECHECK: bool = false>;
 
 #[cgp_impl(LogToSlog<RECHECK>)]

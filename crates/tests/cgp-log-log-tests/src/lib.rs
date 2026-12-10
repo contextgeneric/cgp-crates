@@ -12,7 +12,7 @@ use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
 
-/// A context that joins `DefaultNamespace` and wires `LogToLog` for the logger and the filter by
+/// A context that joins `DefaultNamespace` and wires `LogToLog` for both loggers and the filter by
 /// their paths, without common fields.
 #[derive(HasField)]
 pub struct App {

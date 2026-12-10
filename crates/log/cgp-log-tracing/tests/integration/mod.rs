@@ -1,3 +1,3 @@
-pub mod bundle;
+pub mod aggregate;
 pub mod recording;
 pub mod support;

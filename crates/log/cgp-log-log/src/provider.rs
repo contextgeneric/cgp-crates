@@ -13,14 +13,17 @@ use crate::record::{enabled, record};
 ///
 /// Its filter checks `log`'s maximum levels and asks the global logger's `enabled`, as `log`'s
 /// `log_enabled!` macro does, so a call that the logger rejects by its target evaluates nothing.
-/// `RECHECK` decides whether `log` repeats the level checks that `log`'s own macros make: by
-/// default it trusts its caller to have asked `log_enabled`, as the magic macros do, and
+/// `RECHECK` decides whether the loggers repeat the level checks that `log`'s own macros make: by
+/// default they trust their caller to have asked `log_enabled`, as the magic macros do, and
 /// `LogToLog<true>` repeats them, for a context whose filter is wired to another provider or that
-/// calls `log` directly. Either way the logger filters the record it receives.
+/// calls a logger directly. Either way the global logger filters the record it receives.
 ///
 /// A context that logs through it from a function with a receiver also wires its common fields, at
 /// `@cgp.core.log.fields` in `DefaultNamespace` or by `CommonLogFieldsGetterComponent`, to
 /// `NoCommonLogFields` when it lacks them.
+///
+/// A context in `DefaultNamespace` can wire it and its common fields in one entry through
+/// [`LogToLogComponents`](crate::LogToLogComponents).
 pub struct LogToLog<const RECHECK: bool = false>;
 
 #[cgp_impl(LogToLog<RECHECK>)]

@@ -11,15 +11,18 @@ use crate::{AsTracingLevel, CommonKeys};
 
 /// The `tracing` backend, a provider of `LogFilter`, `Logger`, and `LoggerWithContext`.
 ///
-/// Its filter checks `tracing`'s level filters and the site's cached interest, and asks the
-/// current subscriber only when that interest cannot decide. `RECHECK` decides whether `log`
-/// repeats those checks: by default it trusts its caller to have asked `log_enabled`, as the
-/// magic macros do, and `LogToTracing<true>` repeats them, for a context whose filter is wired to
-/// another provider or that calls `log` directly.
+/// Its filter checks `tracing`'s level filters and the site's cached interest, and asks the current
+/// subscriber only when that interest cannot decide. `RECHECK` decides whether the loggers repeat
+/// those checks: by default they trust their caller to have asked `log_enabled`, as the magic
+/// macros do, and `LogToTracing<true>` repeats them, for a context whose filter is wired to another
+/// provider or that calls a logger directly.
 ///
 /// A context that wires it also wires its common fields, at `@cgp.core.log.fields` in
 /// `DefaultNamespace` or by `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it has
 /// none, since the callsite of each site names the context's common keys.
+///
+/// A context in `DefaultNamespace` can wire it and its common fields in one entry through
+/// [`LogToTracingComponents`](crate::LogToTracingComponents).
 pub struct LogToTracing<const RECHECK: bool = false>;
 
 #[cgp_impl(LogToTracing<RECHECK>)]

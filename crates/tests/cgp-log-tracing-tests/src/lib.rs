@@ -12,8 +12,8 @@ use cgp_log_tracing::LogToTracing;
 use tracing_core::{Event, Level, Subscriber};
 use tracing_subscriber::layer::{Context, Layer};
 
-/// A context that joins `DefaultNamespace` and wires `LogToTracing` for the logger and the filter by
-/// their paths, without common fields.
+/// A context that joins `DefaultNamespace` and wires `LogToTracing` for both loggers and the filter
+/// by their paths, without common fields.
 #[derive(HasField)]
 pub struct App {
     /// The name the greeting logs.

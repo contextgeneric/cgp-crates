@@ -10,29 +10,29 @@ use tracing_core::{Dispatch, Metadata, dispatcher};
 use super::recording::RequestIdFields;
 use super::support::Recorder;
 
-/// A context wired to the bundle with its default fields. It holds a `request_id`, which those
-/// fields leave out.
+/// A context wired to the aggregate provider with its default fields. It holds a `request_id`,
+/// which those fields leave out.
 #[derive(HasField)]
-pub struct DefaultBundleApp {
+pub struct DefaultFieldsApp {
     pub request_id: u64,
 }
 
 delegate_components! {
-    DefaultBundleApp {
+    DefaultFieldsApp {
         namespace DefaultNamespace;
 
         @cgp.core.log: LogToTracingComponents,
     }
 }
 
-/// A context wired to the bundle with `RequestIdFields`, which reads its `request_id`.
+/// A context wired to the aggregate provider with `RequestIdFields`, which reads its `request_id`.
 #[derive(HasField)]
-pub struct RequestBundleApp {
+pub struct OwnFieldsApp {
     pub request_id: u64,
 }
 
 delegate_components! {
-    RequestBundleApp {
+    OwnFieldsApp {
         namespace DefaultNamespace;
 
         @cgp.core.log: LogToTracingComponents<RequestIdFields>,
@@ -41,14 +41,14 @@ delegate_components! {
 
 #[cgp_fn]
 #[handle_log]
-fn log_bundled(&self) {
-    log_info!(target: "bundle::context", user_id = 42u64; "bundled");
+fn log_aggregated(&self) {
+    log_info!(target: "aggregate::context", user_id = 42u64; "aggregated");
 }
 
 #[cgp_fn]
 #[handle_log]
-fn log_bundled_startup() {
-    log_warn!(target: "bundle::static", pid = 7u32; "started");
+fn log_aggregated_startup() {
+    log_warn!(target: "aggregate::static", pid = 7u32; "started");
 }
 
 fn accept_all(_: &Metadata<'_>) -> bool {
@@ -67,16 +67,16 @@ fn record_with(f: impl FnOnce()) -> Arc<Recorder> {
 //   `LogToTracingComponents` with its default fields, a call with a receiver and one without reach
 //   tracing with the call's own fields alone, and their callsites name no common field.
 // Relies on: `LogToTracing`'s recording tests (`recording.rs`); `NoCommonLogFields` gives no key.
-// Reaches: the bundle joins the namespace, so the lookup of each logging component's path reaches
-//   its own entries; the recorder admits every target.
+// Reaches: the aggregate provider joins the namespace, so the lookup of each logging component's
+// path reaches its own entries; the recorder admits every target.
 #[test]
-fn default_bundle_records_no_common_field() {
+fn default_fields_add_no_common_field() {
     let recorder = record_with(|| {
-        DefaultBundleApp { request_id: 7 }.log_bundled();
-        DefaultBundleApp::log_bundled_startup();
+        DefaultFieldsApp { request_id: 7 }.log_aggregated();
+        DefaultFieldsApp::log_aggregated_startup();
     });
 
-    let context = recorder.received("bundle::context");
+    let context = recorder.received("aggregate::context");
     assert_eq!(
         (context[0].names.clone(), context[0].fields.clone()),
         (
@@ -84,7 +84,7 @@ fn default_bundle_records_no_common_field() {
             vec!["user_id=u64:42".to_owned()]
         ),
     );
-    let without_receiver = recorder.received("bundle::static");
+    let without_receiver = recorder.received("aggregate::static");
     assert_eq!(
         (
             without_receiver[0].names.clone(),
@@ -97,14 +97,14 @@ fn default_bundle_records_no_common_field() {
 // Property: for all providers `F` of the common fields, `LogToTracingComponents<F>` records `F`'s
 //   fields ahead of the call's own on every call with a receiver.
 // Relies on: `RequestIdFields` gives one value per common key.
-// Reaches: the bundle routes `@cgp.core.log.fields` to `RequestIdFields`, which reads the
-//   context's `request_id`; the recorder admits "bundle::context".
+// Reaches: the aggregate provider routes `@cgp.core.log.fields` to `RequestIdFields`, which reads
+// the context's `request_id`; the recorder admits "aggregate::context".
 #[test]
-fn bundle_with_fields_records_the_context_fields() {
-    let recorder = record_with(|| RequestBundleApp { request_id: 7 }.log_bundled());
+fn fields_parameter_adds_the_context_fields() {
+    let recorder = record_with(|| OwnFieldsApp { request_id: 7 }.log_aggregated());
 
     assert_eq!(
-        recorder.received("bundle::context")[0].fields,
+        recorder.received("aggregate::context")[0].fields,
         ["request_id=u64:7", "user_id=u64:42"]
     );
 }

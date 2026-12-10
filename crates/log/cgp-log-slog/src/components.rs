@@ -10,8 +10,8 @@ use crate::LogToSlog;
 
 /// The aggregate provider that a context in `DefaultNamespace` wires at `@cgp.core.log` alone, as
 /// `@cgp.core.log: LogToSlogComponents`. It serves the log filter and both loggers through
-/// `LogToSlog` with its default `RECHECK`, and the common fields through `Fields`, which adds no
-/// field by default.
+/// `LogToSlog` with its default `RECHECK`, and the common fields through `Fields`,
+/// `NoCommonLogFields` by default.
 ///
 /// A context that needs `LogToSlog<true>`, or that wires a level's filter apart, wires the backend
 /// by its paths instead: an entry under `@cgp.core.log` beside this one conflicts with it.
