@@ -4,7 +4,8 @@
 //! A callsite's cached interest combines every live dispatcher's answer, so this binary holds a
 //! single test, and no other test's subscriber shares its process.
 
-mod support;
+#[path = "integration/support.rs"]
+pub mod support;
 
 use core::cell::Cell;
 use core::sync::atomic::Ordering;

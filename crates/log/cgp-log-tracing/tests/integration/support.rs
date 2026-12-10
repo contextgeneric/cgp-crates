@@ -1,7 +1,5 @@
 //! A `tracing` subscriber that records each event it receives, for the integration tests.
 
-#![allow(dead_code)]
-
 use core::fmt::Debug;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;

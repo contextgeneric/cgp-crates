@@ -2,9 +2,7 @@
 //!
 //! Every subscriber here answers `Interest::sometimes` for every callsite, so a callsite's cached
 //! interest never decides, and each test's events reach only its own thread's subscriber through
-//! `enabled`; `interest_cache.rs` checks the cached decisions in a process of its own.
-
-mod support;
+//! `enabled`; `interest-cache-tests.rs` checks the cached decisions in a process of its own.
 
 use core::cell::Cell;
 use core::fmt;
@@ -16,8 +14,9 @@ use cgp::core::log::{
 };
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
-use support::Recorder;
 use tracing_core::{Dispatch, Level, Metadata, dispatcher};
+
+use super::support::Recorder;
 
 #[derive(HasField)]
 pub struct TracingApp {
@@ -294,7 +293,7 @@ fn function_without_a_receiver_logs_without_common_values() {
 
 // Property: for all five standard levels L, a call at `AnyLogLevel::from(L)` reaches tracing at
 //   the level `AsTracingLevel` gives L, each level through its own callsite at the one site.
-// Relies on: the level tables agree (`levels.rs`).
+// Relies on: the level tables agree (`unit/levels.rs`).
 // Reaches: `RequestApp` wires `AnyLogLevel` through the array key, and the recorder admits every
 //   level of "recording::runtime".
 #[test]
