@@ -45,8 +45,9 @@ target, file, line, and message, and with its fields: the context's common field
 call's own. Numbers, booleans, strings, and errors keep their types, an absent `LogOption` leaves
 its field without a value, and every other value is recorded as text.
 
-A field can hold an owned `String` or a `Box` as well, because the crate turns on `cgp`'s `alloc`
-feature, which a project without an allocator leaves off.
+Fields can also hold a `String` or a `Box`. `cgp` supports those only with its `alloc` feature,
+which is off by default so that `cgp` can run without an allocator. This crate turns the feature
+on, so a project that uses it needs no setting of its own.
 
 ## What the backend keeps from `tracing`
 

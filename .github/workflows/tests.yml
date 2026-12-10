@@ -64,9 +64,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install the pinned toolchain
         run: rustup toolchain install
-      # A workspace build unifies a dependency's features across its members, so it would hide a
-      # backend whose own manifest lacks a feature its tests need, such as `cgp`'s `alloc`. Each
-      # backend is checked in a build of its own.
+      # Each backend is checked in a build of its own, because a workspace build unifies a
+      # dependency's features across its members and would hide a backend whose own manifest lacks
+      # a feature its tests need, such as `cgp`'s `alloc`.
       - name: Check each backend in a build of its own
         run: |
           for crate in cgp-log-tracing cgp-log-log cgp-log-slog; do

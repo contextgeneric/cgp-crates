@@ -13,7 +13,7 @@ categories   = { workspace = true }
 description  = "A CGP logging backend that records log calls through slog."
 
 [dependencies]
-# `alloc` gives `String` and `Box` log field values their `LogValue` impls; the crate needs
-# `std` anyway, so a project that wires the backend gets them without turning the feature on.
+# `alloc` lets a project that wires this backend log `String` and `Box` values without turning
+# the feature on itself. The crate already needs `std`, so the feature adds no requirement.
 cgp  = { workspace = true, features = ["alloc"] }
 slog = { workspace = true }
