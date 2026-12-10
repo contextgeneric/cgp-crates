@@ -6,7 +6,7 @@ use cgp_log_slog_tests::{App, Buffer, Greet, term_logger};
 //   line it prints for `slog::info!` with that message and key-value.
 // Sample: one INFO call with one numeric field, which `slog-term` prints with each part of its
 //   line.
-// Reaches: the logger has no filter, and `greet` logs at INFO, which the compile-time maximum of a
+// Reaches: the logger lacks a filter, and `greet` logs at INFO, which the compile-time maximum of a
 //   debug or a release build admits.
 #[test]
 fn slog_term_prints_the_backend_record_as_it_prints_slog_info() {

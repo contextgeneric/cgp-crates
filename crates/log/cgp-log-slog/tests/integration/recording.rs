@@ -1,7 +1,7 @@
 //! `LogToSlog` end to end through `#[handle_log]` functions, under capturing drains.
 //!
-//! Each context holds its own logger over its own drain, so the tests share no state, except the
-//! global logger that a function without a receiver logs to.
+//! Each context holds its own logger over its own drain, so the tests share only the global logger
+//! that a function without a receiver logs to.
 
 use core::cell::Cell;
 use core::fmt;
@@ -262,7 +262,7 @@ fn each_context_logs_its_common_fields_to_its_own_logger() {
 
 // Property: a function without a receiver logs as a `LogEvent` to the logger the context's
 //   `HasGlobalSlogLogger` gives, with the call's own fields.
-// Reaches: `log_startup` has no receiver, so `#[handle_log]` passes a `LogEvent`, and `StaticApp`
+// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` passes a `LogEvent`, and `StaticApp`
 //   wires `GlobalCapture`, whose logger records every level.
 #[test]
 fn function_without_a_receiver_logs_to_the_global_logger() {

@@ -12,7 +12,7 @@ use crate::record::{enabled, record};
 /// The `log` backend, a provider of `LogFilter` and of `Logger` for `LogEvent` and
 /// `LogEventWithContext`.
 ///
-/// Its filter checks `log`'s level filters and asks the global logger's `enabled`, as `log`'s
+/// Its filter checks `log`'s maximum levels and asks the global logger's `enabled`, as `log`'s
 /// `log_enabled!` macro does, so a call that the logger rejects by its target evaluates nothing.
 /// `RECHECK` decides whether `log` repeats the level checks that `log`'s own macros make: by
 /// default it trusts its caller to have asked `log_enabled`, as the magic macros do, and
@@ -20,7 +20,7 @@ use crate::record::{enabled, record};
 /// calls `log` directly. Either way the logger filters the record it receives.
 ///
 /// A context that logs through it from a function with a receiver also wires
-/// `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it has no common fields.
+/// `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it lacks common fields.
 pub struct LogToLog<const RECHECK: bool = false>;
 
 #[cgp_impl(LogToLog<RECHECK>)]
@@ -33,7 +33,7 @@ where
     }
 }
 
-/// A call without a receiver has no context to ask for the common fields, so its record carries
+/// A call without a receiver lacks a context to ask for the common fields, so its record carries
 /// only the call's own.
 #[cgp_impl(LogToLog<RECHECK>)]
 impl<'a, L, const RECHECK: bool> Logger<L, LogEvent<'a>>

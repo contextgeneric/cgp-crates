@@ -12,7 +12,7 @@ use crate::{AsSlogLevel, HasGlobalSlogLogger, HasSlogLogger};
 /// The `slog` backend, a provider of `LogFilter` and of `Logger` for `LogEvent` and
 /// `LogEventWithContext`.
 ///
-/// `slog` keeps its loggers in values that a context holds, so the filter, which has no context
+/// `slog` keeps its loggers in values that a context holds, so the filter, which lacks a context
 /// value, checks only `slog`'s compile-time maximum level; the logger's drains filter the record in
 /// `log`, after the call's fields have been evaluated. `RECHECK` decides whether `log` repeats that
 /// maximum level and asks the logger's `is_enabled` before it builds the record: by default it

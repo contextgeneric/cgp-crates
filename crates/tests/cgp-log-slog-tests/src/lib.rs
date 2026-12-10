@@ -1,7 +1,7 @@
 //! End-to-end tests of `cgp-log-slog` under `slog-term`.
 //!
 //! The library holds the context, the `#[handle_log]` functions the tests call, and a `slog-term`
-//! logger writing into a buffer. Each context holds its own logger, so the tests share no state.
+//! logger writing into a buffer. Each context holds its own logger, so the tests do not share state.
 
 use std::io;
 use std::sync::{Arc, Mutex};

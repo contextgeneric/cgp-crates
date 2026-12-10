@@ -210,7 +210,7 @@ fn common_fields_come_ahead_of_the_call_fields() {
 
 // Property: a function without a receiver logs through the backend as a `LogEvent`, whose record
 //   carries the call's own fields and none of the context's common fields.
-// Reaches: `log_startup` has no receiver, so `#[handle_log]` passes a `LogEvent`, and the logger
+// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` passes a `LogEvent`, and the logger
 //   admits "recording::static".
 #[test]
 fn function_without_a_receiver_logs_without_common_fields() {
