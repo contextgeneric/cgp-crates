@@ -51,10 +51,14 @@ app.greet();
 ```
 
 `LogToSlogComponents<Fields>` takes the provider of the common fields as its parameter, such as a
-provider of the context's own that adds a request ID to every call. A context that wires
-`LogToSlog<true>`, or that wires one level's filter separately, wires the backend by its paths
-instead, as `@cgp.core.log.[logger, filter]: LogToSlog` beside
-`@cgp.core.log.fields: NoCommonLogFields`.
+provider of the context's own that adds a request ID to every call. A context that needs
+`LogToSlog<true>` wires the backend by its paths instead, as
+`@cgp.core.log.[logger, filter]: LogToSlog<true>` beside `@cgp.core.log.fields: NoCommonLogFields`.
+A context that removes a level wires by its paths too, but forwards only the logger whole, as
+`@cgp.core.log.logger: LogToSlog`, and wires the filter per level under
+`@cgp.core.log.filter.LogFilterComponent`, with the removed level's entry on `IgnoreLog`. The
+aggregate provider and `@cgp.core.log.filter` would each fail with `E0119` beside those per-level
+entries.
 
 Each call reaches the context's logger as a record with the call's level, target as the record's
 tag, module path, file, line, and message, and with its fields as the record's key-values: the
