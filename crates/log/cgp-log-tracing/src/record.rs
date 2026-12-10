@@ -27,8 +27,8 @@ impl<'a> Recorded<'a> {
     /// `value` in the shape `tracing` records it, or `None` for an absent value, whose field the
     /// callsite still names but whose slot stays empty, so a subscriber's visitor never sees it.
     ///
-    /// Every kind without a typed path in `tracing`, the `Display` and `Any` values and any kind
-    /// `cgp-log` adds later, is recorded through the value's own `Display`, which `LogValue`
+    /// The `Display` and `Any` values, and any kind `cgp-log` adds later, lack a typed path in
+    /// `tracing`, so they are recorded through the value's own `Display`, which `LogValue`
     /// requires. For a `Display` value that output is the wrapped value's, and for an `Any` value
     /// it is the type's own.
     fn new(value: &'a dyn LogValue) -> Option<Self> {
@@ -165,9 +165,9 @@ pub fn record<const RECHECK: bool>(
 /// Records the field values, with the message first, on the stack for up to 16 fields and on
 /// the heap beyond.
 ///
-/// The stack buffers come in steps of 4, 8, and 16, since filling a fixed 31-slot buffer
-/// dominated an accepted event's cost in the design's timing, and stable Rust cannot size an
-/// array by the field count.
+/// The stack buffers come in steps of 4, 8, and 16, because filling a fixed 31-slot buffer more
+/// than doubled an accepted event's cost when measured, and stable Rust cannot size an array by
+/// the field count.
 fn dispatch(meta: &'static Metadata<'static>, message: &Arguments<'_>, fields: Fields<'_>) {
     match fields.len() {
         0..=4 => dispatch_with::<4, 5>(meta, message, fields),

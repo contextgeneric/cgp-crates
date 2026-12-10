@@ -55,7 +55,7 @@ Each crate depends on `cgp` and on the one library it serves, through the worksp
 
 ## Sibling projects
 
-The crates here sit above `cgp`, and a change to what they use there reaches them:
+The crates here depend on `cgp`, so a change to what they use there reaches them:
 
 - Keep the code dependency one-way: no `cgp` crate may depend on a crate here.
 - Build against a local `cgp` change through a `--config` patch of the workspace's Git source, as

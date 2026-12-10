@@ -6,8 +6,6 @@ working here routinely needs one of them, to read the `cgp` items a crate here u
 documents a change here affects, so treat this table as the authoritative list of what exists
 alongside this repository.
 
-This repository's crates are documented in the knowledge base, as the projects built on CGP are.
-
 | Project | Repository | Branch/tag to read | What it is |
 |---|---|---|---|
 | `cgp` | <https://github.com/contextgeneric/cgp> | `main` | The CGP library: the proc-macro suite and the runtime crates its expansions target. |

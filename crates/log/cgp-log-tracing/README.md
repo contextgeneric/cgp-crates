@@ -41,9 +41,9 @@ App { name: "Ada".to_owned() }.greet();
 ```
 
 Each call that the current `tracing` subscriber admits reaches it as an event with the call's level,
-target, file, line, message, and fields, after the context's common fields. Numbers, booleans,
-strings, and errors keep their types, an absent `LogOption` leaves its field without a value, and
-every other value is recorded as text.
+target, file, line, and message, and with its fields: the context's common fields first, then the
+call's own. Numbers, booleans, strings, and errors keep their types, an absent `LogOption` leaves
+its field without a value, and every other value is recorded as text.
 
 ## What the backend keeps from `tracing`
 

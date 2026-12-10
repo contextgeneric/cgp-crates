@@ -68,9 +68,9 @@ pub struct SiteCallsites {
     by_level: [SiteCallsite; 5],
 }
 
-/// A hasher for addresses and identities: one multiplication per word, so the map costs little
-/// beyond its lock. A key that hashes bytes, which the backend's keys never do, costs one
-/// multiplication per byte.
+/// A hasher for addresses and identities: one multiplication per word, since the backend's keys
+/// are an address and an identity computed beforehand. A key that hashes bytes, which the
+/// backend's keys never do, costs one multiplication per byte.
 #[derive(Default)]
 pub struct AddressHasher(u64);
 
