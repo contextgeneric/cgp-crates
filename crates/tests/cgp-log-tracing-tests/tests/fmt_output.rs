@@ -37,6 +37,7 @@ fn fmt_lines(f: impl FnOnce()) -> Vec<String> {
 // Property: `fmt` prints a recorded call as its level, its target, its message, and its fields,
 //   one line per event, the same line it prints for `tracing::info!` with that target, message,
 //   and field.
+// Sample: one INFO call with one numeric field, which `fmt` prints with each part of its line.
 // Reaches: `fmt`'s default filter admits INFO, and `greet` logs at INFO with a `user_id` field,
 //   from the library whose module path is its target.
 #[test]

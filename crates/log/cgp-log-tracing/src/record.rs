@@ -100,10 +100,13 @@ impl<'v> Fields<'v> {
     }
 }
 
-/// The site's metadata at `level` when a call is wanted: `tracing`'s static and global level
-/// filters, then the callsite's cached interest, and the subscriber's `enabled` only when that
-/// interest cannot decide.
-pub(crate) fn enabled_metadata(
+/// The site's metadata at `level` when a call is wanted, building and registering the site's
+/// callsite on its first call at that level.
+///
+/// Postcondition: `Some` exactly when `level` passes `tracing`'s static and global level filters
+/// and the callsite's cached interest, or the current subscriber's `enabled` when that interest
+/// is `Sometimes` or `Unset`, admits it; `enabled` is asked only in that case.
+pub fn enabled_metadata(
     level: Level,
     site: &'static LogSite,
     common: CommonKeys,
@@ -120,16 +123,17 @@ pub(crate) fn enabled_metadata(
     .then_some(meta)
 }
 
-/// Records `event` at `level`.
+/// Records `event` at `level` through the site's callsite.
 ///
 /// With `RECHECK`, it first repeats the level and interest checks that `tracing`'s macros make
-/// before every dispatch, since `Event::dispatch` asks only the subscriber's `event_enabled`;
-/// without it, the caller must have asked `log_enabled`. Either way it looks the site's callsite
-/// up, since the event dispatches through that callsite's metadata.
+/// before every dispatch, since `Event::dispatch` asks only the subscriber's `event_enabled`.
+/// Either way it looks the site's callsite up, since the event dispatches through that
+/// callsite's metadata.
 ///
-/// Precondition: `common` is empty or holds one value per key in `common_keys`; a debug build
-/// checks it.
-pub(crate) fn record<const RECHECK: bool>(
+/// Precondition: without `RECHECK`, the caller has asked `enabled_metadata` for this level and
+/// site and got `Some`, as `LogToTracing`'s filter does; `common` is empty or holds one value per
+/// key in `common_keys`, which a debug build checks.
+pub fn record<const RECHECK: bool>(
     level: Level,
     common_keys: CommonKeys,
     common: &[&dyn LogValue],

@@ -7,6 +7,8 @@ use tracing_subscriber::layer::SubscriberExt;
 
 // Property: a callsite registered under a subscriber that drops it records the calls a later
 //   subscriber admits, once the first is gone.
+// Sample: one DEBUG site, first dropped and then admitted, the one transition the rebuild must
+//   carry.
 // Relies on: tracing rebuilds every callsite's interest when a dispatcher is created, which the
 //   backend's callsites take through `Callsite::set_interest`.
 // Reaches: the first subscriber's `debug,e2e::status=info` sets tracing's global level filter to

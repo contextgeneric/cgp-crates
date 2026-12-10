@@ -60,13 +60,16 @@ pub struct SiteCallsites {
 }
 
 /// A hasher for addresses and identities: one multiplication per word, so the map costs little
-/// beyond its lock.
+/// beyond its lock. A key that hashes bytes, which the backend's keys never do, costs one
+/// multiplication per byte.
 #[derive(Default)]
 pub struct AddressHasher(u64);
 
 impl Hasher for AddressHasher {
-    fn write(&mut self, _: &[u8]) {
-        unreachable!("only addresses and identities are hashed")
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.write_u64(u64::from(byte));
+        }
     }
 
     fn write_usize(&mut self, address: usize) {
@@ -93,7 +96,7 @@ pub type SiteKey = (usize, u64);
 ///
 /// A constant's address is not unique, since each use of a constant may copy it, so the content,
 /// not the address, tells sets of keys apart.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CommonKeys {
     /// The keys, in the order the values come.
     pub keys: &'static [&'static str],
@@ -260,7 +263,8 @@ pub fn callsite_in(
             FieldSet::new(callsites.names, Identifier(callsite)),
             Kind::EVENT,
         );
-        // Only the call that sets the metadata registers the callsite.
+        // Only the call that sets the metadata registers the callsite: `OnceLock::set` succeeds for
+        // one caller, so threads racing on a new callsite register it once.
         if callsite.meta.set(metadata).is_ok() {
             register(callsite);
         }

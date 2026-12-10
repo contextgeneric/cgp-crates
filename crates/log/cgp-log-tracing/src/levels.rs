@@ -3,6 +3,10 @@ use tracing_core::Level;
 
 /// The `tracing` level of a log level: implemented for `cgp-log`'s five level types and
 /// `AnyLogLevel`, and open to a level type of a user's own.
+///
+/// Property: for all five level types `L`,
+/// `L.tracing_level() == AnyLogLevel::from(L).tracing_level()`, so a call at a level chosen at
+/// runtime reaches `tracing` at the level a static call would.
 pub trait AsTracingLevel {
     /// The `tracing` level this level logs at.
     fn tracing_level(&self) -> Level;

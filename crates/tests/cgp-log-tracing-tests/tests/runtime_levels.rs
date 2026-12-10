@@ -8,6 +8,8 @@ use tracing_subscriber::layer::SubscriberExt;
 
 // Property: for all five levels chosen at runtime at one site, `EnvFilter`'s
 //   `debug,e2e::runtime=info` admits the calls at INFO and above and drops the others.
+// Sample: each of the five runtime levels once at one site, which covers the levels the global
+//   filter drops, the level the target's directive drops, and the levels it admits.
 // Relies on: the backend gives each level its own callsite at a site (its integration tests).
 // Reaches: `log_at` logs through `log_any_level!`; the global level filter is DEBUG, so the TRACE
 //   call stops at the backend's level check, while the DEBUG call registers its callsite and the

@@ -3,8 +3,7 @@
 use cgp::core::log::{AnyLogLevel, LevelDebug, LevelError, LevelInfo, LevelTrace, LevelWarn};
 use cgp_log_tracing::AsTracingLevel;
 
-// Property: for all five standard levels L, L and AnyLogLevel::from(L) map to the same tracing
-// level, so a call at a runtime level reaches tracing as a call at the static level would.
+// Property: the law of `AsTracingLevel`, over the five standard level types.
 fn check_tracing_level_agrees<L: AsTracingLevel + Copy + Into<AnyLogLevel>>(level: L) {
     let any: AnyLogLevel = level.into();
     assert_eq!(
