@@ -5,7 +5,6 @@
 
 use core::cell::Cell;
 use core::fmt;
-use std::sync::OnceLock;
 
 use cgp::core::field::impls::UseField;
 use cgp::core::log::{
@@ -14,12 +13,10 @@ use cgp::core::log::{
     NoCommonLogFields,
 };
 use cgp::prelude::*;
-use cgp_log_slog::{
-    GlobalSlogLoggerGetter, GlobalSlogLoggerGetterComponent, LogToSlog, SlogLoggerGetterComponent,
-};
+use cgp_log_slog::{GlobalSlogLoggerGetterComponent, LogToSlog, SlogLoggerGetterComponent};
 use slog::Level;
 
-use super::support::{Capture, RequestIdFields, filtered_logger, logger};
+use super::support::{Capture, GlobalCapture, RequestIdFields, filtered_logger, global, logger};
 
 #[derive(HasField)]
 pub struct SlogApp {
@@ -46,23 +43,6 @@ delegate_components! {
         [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: RequestIdFields,
-    }
-}
-
-/// The drain behind the global logger, and that logger.
-fn global() -> &'static (Capture, slog::Logger) {
-    static GLOBAL: OnceLock<(Capture, slog::Logger)> = OnceLock::new();
-    GLOBAL.get_or_init(|| {
-        let capture = Capture::default();
-        let logger = logger(&capture);
-        (capture, logger)
-    })
-}
-
-#[cgp_impl(new GlobalCapture)]
-impl GlobalSlogLoggerGetter {
-    fn global_slog_logger() -> &'static slog::Logger {
-        &global().1
     }
 }
 

@@ -1,11 +1,12 @@
 //! The integration tests' shared fixtures: a `slog` drain that captures each record it receives,
-//! the loggers over it, and a provider of common fields.
+//! the loggers over it, the global logger with its provider, and a provider of common fields.
 
 use std::fmt::Arguments;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
+use cgp_log_slog::{GlobalSlogLoggerGetter, GlobalSlogLoggerGetterComponent};
 use slog::{Drain, Key, Level, Never, OwnedKVList, Record, Serializer};
 
 /// A record as the drain received it: its level, tag, module, file, line, message, and each
@@ -152,5 +153,23 @@ impl CommonLogFieldsGetter {
         f: impl FnOnce(&[&dyn LogValue]) -> R,
     ) -> R {
         f(&[request_id])
+    }
+}
+
+/// The drain behind the global logger, and that logger.
+pub fn global() -> &'static (Capture, slog::Logger) {
+    static GLOBAL: OnceLock<(Capture, slog::Logger)> = OnceLock::new();
+    GLOBAL.get_or_init(|| {
+        let capture = Capture::default();
+        let logger = logger(&capture);
+        (capture, logger)
+    })
+}
+
+/// The provider of the global logger, which logs to [`global`]'s drain.
+#[cgp_impl(new GlobalCapture)]
+impl GlobalSlogLoggerGetter {
+    fn global_slog_logger() -> &'static slog::Logger {
+        &global().1
     }
 }
