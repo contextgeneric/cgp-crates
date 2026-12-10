@@ -6,3 +6,57 @@ crate provides the one for `tracing`, so the same logging code can write to `tra
 and to another library in the next.
 
 The crate is in development against `cgp`'s `v0.9.0` branch and is not yet published.
+
+## Wiring the backend
+
+A context wires `LogToTracing` for both logging components, the filter and the logger, and wires the
+fields it adds to every call, here none:
+
+```rust
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
+};
+use cgp::prelude::*;
+use cgp_log_tracing::LogToTracing;
+
+#[derive(HasField)]
+pub struct App {
+    pub name: String,
+}
+
+delegate_components! {
+    App {
+        [LoggerComponent, LogFilterComponent]: LogToTracing,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+
+#[cgp_fn]
+#[handle_log]
+fn greet(&self, #[implicit] name: &str) {
+    log_info!(user_id = 42u64; "Hello, {name}!");
+}
+
+App { name: "Ada".to_owned() }.greet();
+```
+
+Each call that the current `tracing` subscriber admits reaches it as an event with the call's level,
+target, file, line, message, and fields, after the context's common fields. Numbers, booleans,
+strings, and errors keep their types, an absent `LogOption` is recorded without a value, and every
+other value is recorded as text.
+
+## What the backend keeps from `tracing`
+
+`tracing`'s own macros give each call a static callsite, which subscribers use to filter and to cache
+their decisions. The backend builds the same callsite for each log call, once per level and set of
+common fields, and registers it with `tracing`. A subscriber can therefore filter the calls by
+target, level, and field name, as `tracing-subscriber`'s `EnvFilter` does, and a call that every
+subscriber rejects stops after a lookup of its callsite and a read of the decision cached there.
+
+A filtered call evaluates none of its fields or format arguments, because the logging macros ask
+the filter before they build the event. `LogToTracing`'s logger trusts that answer. A context that
+wires the filter to another provider, or that calls the logger directly, wires `LogToTracing<true>`
+instead, whose logger repeats `tracing`'s checks before it records the event.
+
+The callsites live for the rest of the program, one set for each log call and each set of common
+fields that reaches it.
