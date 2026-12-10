@@ -99,7 +99,7 @@ fn log_typed(&self, #[implicit] name: &str) {
     log_info!(target: "recording::typed", at = line!(),
         unsigned = 3u64, signed = -2i64, wide = u128::MAX, negative = i128::MIN, ratio = 1.5f64,
         flag = true, label = "x", %name, ?peer, error = error, id = RequestId(9),
-        missing = LogOption::<u8>(None);
+        owned = String::from("y"), missing = LogOption::<u8>(None);
         "hello {name}"
     );
 }
@@ -204,6 +204,7 @@ fn recorded_call_carries_its_site_message_and_typed_fields() {
             "peer=debug:(10, 20)".to_owned(),
             format!("error=error:{}", fmt::Error),
             "id=debug:req-9".to_owned(),
+            "owned=str:y".to_owned(),
         ],
         "every field but the absent one, in order"
     );

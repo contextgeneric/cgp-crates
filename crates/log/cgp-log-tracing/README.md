@@ -45,6 +45,9 @@ target, file, line, and message, and with its fields: the context's common field
 call's own. Numbers, booleans, strings, and errors keep their types, an absent `LogOption` leaves
 its field without a value, and every other value is recorded as text.
 
+A field can hold an owned `String` or a `Box` as well, because the crate turns on `cgp`'s `alloc`
+feature, which a project without an allocator leaves off.
+
 ## What the backend keeps from `tracing`
 
 `tracing`'s own macros give each call a static callsite, which subscribers use to filter and to cache

@@ -54,6 +54,9 @@ tag, module path, file, line, and message, and with its fields as the record's k
 context's common fields first, then the call's own. Numbers, booleans, strings, and errors keep their
 types, an absent `LogOption` leaves its key out, and every other value is recorded as text.
 
+A field can hold an owned `String` or a `Box` as well, because the crate turns on `cgp`'s `alloc`
+feature, which a project without an allocator leaves off.
+
 A function without a receiver has no context value to read a logger from, so it logs to the logger
 that the context's `HasGlobalSlogLogger` gives. Only a context whose functions without a receiver log
 through `LogToSlog` needs to wire it.
