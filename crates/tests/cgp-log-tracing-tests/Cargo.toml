@@ -1,0 +1,16 @@
+[package]
+name         = "cgp-log-tracing-tests"
+version      = "0.0.0"
+publish      = false
+edition      = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+rust-version = { workspace = true }
+description  = "End-to-end tests of cgp-log-tracing under tracing-subscriber's EnvFilter and fmt."
+
+[dependencies]
+cgp                = { workspace = true }
+cgp-log-tracing    = { workspace = true }
+tracing-core       = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt", "registry"] }

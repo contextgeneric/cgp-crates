@@ -4,6 +4,8 @@ resolver = "3"
 
 members = [
     "crates/log/cgp-log-tracing",
+
+    "crates/tests/cgp-log-tracing-tests",
 ]
 
 [workspace.package]

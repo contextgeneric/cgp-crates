@@ -13,6 +13,10 @@ The crates are grouped by family, each in a directory of its own under `crates/`
 - **Logging backends** in `crates/log/`: `cgp-log-tracing` sends a context's log calls to
   [`tracing`](https://docs.rs/tracing).
 
+End-to-end tests, which run a crate under its library's real implementations, sit in unpublished
+crates under `crates/tests/`: `cgp-log-tracing-tests` runs the `tracing` backend under
+`tracing-subscriber`'s `EnvFilter` and `fmt`.
+
 The crates are in development against `cgp`'s `v0.9.0` branch, and they will be published after
 `cgp` 0.9.0 is released.
 
