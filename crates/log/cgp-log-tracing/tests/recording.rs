@@ -47,7 +47,6 @@ impl CommonLogFieldsGetter {
 #[derive(HasField)]
 pub struct RequestApp {
     pub request_id: u64,
-    pub name: String,
 }
 
 delegate_components! {
@@ -109,7 +108,14 @@ fn log_typed(&self, #[implicit] name: &str) {
 #[cgp_fn]
 #[handle_log]
 fn log_wide(&self) {
-    log_info!(target: "recording::wide", f0 = 0u64, f1 = 1u64, f2 = 2u64, f3 = 3u64, f4 = 4u64, f5 = 5u64, f6 = 6u64, f7 = 7u64, f8 = 8u64, f9 = 9u64, f10 = 10u64, f11 = 11u64, f12 = 12u64, f13 = 13u64, f14 = 14u64, f15 = 15u64, f16 = 16u64, f17 = 17u64, f18 = 18u64, f19 = 19u64, f20 = 20u64, f21 = 21u64, f22 = 22u64, f23 = 23u64, f24 = 24u64, f25 = 25u64, f26 = 26u64, f27 = 27u64, f28 = 28u64, f29 = 29u64, f30 = 30u64, f31 = 31u64, f32 = 32u64, f33 = 33u64, f34 = 34u64, f35 = 35u64, f36 = 36u64, f37 = 37u64, f38 = 38u64, f39 = 39u64; "wide");
+    log_info!(target: "recording::wide",
+        f0 = 0u64, f1 = 1u64, f2 = 2u64, f3 = 3u64, f4 = 4u64, f5 = 5u64, f6 = 6u64, f7 = 7u64,
+        f8 = 8u64, f9 = 9u64, f10 = 10u64, f11 = 11u64, f12 = 12u64, f13 = 13u64, f14 = 14u64, f15 = 15u64,
+        f16 = 16u64, f17 = 17u64, f18 = 18u64, f19 = 19u64, f20 = 20u64, f21 = 21u64, f22 = 22u64, f23 = 23u64,
+        f24 = 24u64, f25 = 25u64, f26 = 26u64, f27 = 27u64, f28 = 28u64, f29 = 29u64, f30 = 30u64, f31 = 31u64,
+        f32 = 32u64, f33 = 33u64, f34 = 34u64, f35 = 35u64, f36 = 36u64, f37 = 37u64, f38 = 38u64, f39 = 39u64;
+        "wide"
+    );
 }
 
 #[cgp_fn]
@@ -140,7 +146,7 @@ fn accept_all(_: &Metadata<'_>) -> bool {
     true
 }
 
-fn reject_quiet(metadata: &Metadata<'_>) -> bool {
+fn reject_quiet_targets(metadata: &Metadata<'_>) -> bool {
     metadata.target() != "recording::quiet" && metadata.target() != "recording::direct_rejected"
 }
 
@@ -159,10 +165,7 @@ fn tracing_app() -> TracingApp {
 }
 
 fn request_app() -> RequestApp {
-    RequestApp {
-        request_id: 7,
-        name: "Bo".to_owned(),
-    }
+    RequestApp { request_id: 7 }
 }
 
 // Property: for all calls the subscriber admits, the event carries the call's level, target,
@@ -328,7 +331,7 @@ fn runtime_levels_reach_tracing_at_their_own_level() {
 #[test]
 fn rejected_call_evaluates_no_field_or_argument() {
     let counter = Counter(Cell::new(0));
-    let recorder = record_with(reject_quiet, || tracing_app().log_quiet(&counter));
+    let recorder = record_with(reject_quiet_targets, || tracing_app().log_quiet(&counter));
 
     assert_eq!(counter.0.get(), 0, "nothing in the call is evaluated");
     assert!(recorder.received("recording::quiet").is_empty());
@@ -349,7 +352,7 @@ fn recheck_records_only_what_the_subscriber_admits() {
         message: format_args!("direct"),
         fields: LogFields::new(&["k"], &[&1u64]),
     };
-    let recorder = record_with(reject_quiet, || {
+    let recorder = record_with(reject_quiet_targets, || {
         <RecheckApp as CanLog<LevelInfo, LogEvent<'_>>>::log(LevelInfo, event(&REJECTED));
         <RecheckApp as CanLog<LevelInfo, LogEvent<'_>>>::log(LevelInfo, event(&ADMITTED));
     });

@@ -59,5 +59,5 @@ The crates here sit above `cgp`, and a change to what they use there reaches the
 
 - Keep the code dependency one-way: no `cgp` crate may depend on a crate here.
 - Build against a local `cgp` change through a `--config` patch of the workspace's Git source, as
-  `--config "patch.'https://github.com/contextgeneric/cgp'.cgp.path='../cgp/crates/main/cgp'"`,
-  and keep the patched `Cargo.lock` out of commits.
+  `--config "patch.'https://github.com/contextgeneric/cgp'.cgp.path='../cgp/crates/main/cgp'"` run
+  from the repository's root, and keep the patched `Cargo.lock` out of commits.

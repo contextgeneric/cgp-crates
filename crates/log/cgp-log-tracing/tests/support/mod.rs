@@ -44,6 +44,8 @@ impl Recorder {
         Self::new(|_| Interest::sometimes(), enabled, "")
     }
 
+    /// A recorder that answers `register_callsite` with `interest` and `enabled` with `enabled`,
+    /// counting both calls for the targets that start with `counted`, or none when it is empty.
     pub fn new(
         interest: fn(&Metadata<'_>) -> Interest,
         enabled: fn(&Metadata<'_>) -> bool,

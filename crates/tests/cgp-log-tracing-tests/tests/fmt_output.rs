@@ -20,11 +20,8 @@ impl io::Write for Buffer {
     }
 }
 
-// Property: `fmt`, without time and colours, prints a recorded call as its level, its target, its
-//   message, and its fields, one line per event, as it prints an event from `tracing::info!`.
-// Reaches: `fmt`'s default filter admits INFO, and `greet` logs at INFO with a `user_id` field.
-#[test]
-fn fmt_prints_the_level_target_message_and_fields() {
+/// The lines `fmt`, without time and colours, prints while `f` runs.
+fn fmt_lines(f: impl FnOnce()) -> Vec<String> {
     let buffer = Buffer::default();
     let writer = buffer.clone();
     let subscriber = tracing_subscriber::fmt()
@@ -32,11 +29,25 @@ fn fmt_prints_the_level_target_message_and_fields() {
         .with_ansi(false)
         .with_writer(move || writer.clone())
         .finish();
-    dispatcher::with_default(&Dispatch::new(subscriber), || App::ada().greet());
-
+    dispatcher::with_default(&Dispatch::new(subscriber), f);
     let output = String::from_utf8(buffer.0.lock().unwrap().clone()).unwrap();
+    output.lines().map(|line| line.trim().to_owned()).collect()
+}
+
+// Property: `fmt` prints a recorded call as its level, its target, its message, and its fields,
+//   one line per event, the same line it prints for `tracing::info!` with that target, message,
+//   and field.
+// Reaches: `fmt`'s default filter admits INFO, and `greet` logs at INFO with a `user_id` field,
+//   from the library whose module path is its target.
+#[test]
+fn fmt_prints_the_backend_event_as_it_prints_tracing_info() {
+    let lines = fmt_lines(|| {
+        App::ada().greet();
+        tracing::info!(target: "cgp_log_tracing_tests", user_id = 42u64, "Hello, Ada!");
+    });
+
     assert_eq!(
-        output.trim(),
-        "INFO cgp_log_tracing_tests: Hello, Ada! user_id=42"
+        lines, ["INFO cgp_log_tracing_tests: Hello, Ada! user_id=42"; 2],
+        "the backend's line, then tracing's own"
     );
 }

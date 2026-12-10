@@ -6,16 +6,17 @@ use tracing_core::{Dispatch, Level, dispatcher};
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt;
 
-// Property: for all five levels chosen at runtime at one site, `EnvFilter`'s `info` admits the
-//   calls at INFO and above and drops the others.
+// Property: for all five levels chosen at runtime at one site, `EnvFilter`'s
+//   `debug,e2e::runtime=info` admits the calls at INFO and above and drops the others.
 // Relies on: the backend gives each level its own callsite at a site (its integration tests).
-// Reaches: `log_at` logs through `log_any_level!`, and the filter's level directive decides each
-//   callsite by its level.
+// Reaches: `log_at` logs through `log_any_level!`; the global level filter is DEBUG, so the TRACE
+//   call stops at the backend's level check, while the DEBUG call registers its callsite and the
+//   target's directive rejects it there.
 #[test]
 fn env_filter_admits_runtime_levels_by_their_level() {
     let collect = Collect::default();
     let subscriber = tracing_subscriber::registry()
-        .with(EnvFilter::new("info"))
+        .with(EnvFilter::new("debug,e2e::runtime=info"))
         .with(collect.clone());
     dispatcher::with_default(&Dispatch::new(subscriber), || {
         let app = App::ada();

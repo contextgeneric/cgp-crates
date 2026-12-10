@@ -163,6 +163,7 @@ version = "0.0.0"
 dependencies = [
  "cgp",
  "cgp-log-tracing",
+ "tracing",
  "tracing-core",
  "tracing-subscriber",
 ]

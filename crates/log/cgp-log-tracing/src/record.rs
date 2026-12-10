@@ -24,8 +24,8 @@ enum Recorded<'a> {
 }
 
 impl<'a> Recorded<'a> {
-    /// `value` in the shape `tracing` records it, or `None` for an absent value, which `tracing`
-    /// records as a field without a value.
+    /// `value` in the shape `tracing` records it, or `None` for an absent value, whose field the
+    /// callsite still names but whose slot stays empty, so a subscriber's visitor never sees it.
     ///
     /// Every kind without a typed path in `tracing`, the `Display` and `Any` values and any kind
     /// `cgp-log` adds later, is recorded through the value's own `Display`, which `LogValue`
