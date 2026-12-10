@@ -1,0 +1,31 @@
+//! `LogToSlogComponents`, the aggregate provider that serves all of `@cgp.core.log` through
+//! `LogToSlog`.
+
+use core::marker::PhantomData;
+
+use cgp::core::log::NoCommonLogFields;
+use cgp::prelude::*;
+
+use crate::LogToSlog;
+
+/// The aggregate provider that a context in `DefaultNamespace` wires at `@cgp.core.log` alone, as
+/// `@cgp.core.log: LogToSlogComponents`. It serves the log filter and both loggers through
+/// `LogToSlog` with its default `RECHECK`, and the common fields through `Fields`, which adds no
+/// field by default.
+///
+/// A context that needs `LogToSlog<true>`, or that wires a level's filter apart, wires the backend
+/// by its paths instead: an entry under `@cgp.core.log` beside this one conflicts with it.
+///
+/// It leaves out `cgp-log-slog`'s getters, which sit at `@cgp.log.slog` and read the context's own
+/// loggers, so a context wires `HasSlogLogger`, and `HasGlobalSlogLogger` when its functions
+/// without a receiver log, beside it.
+pub struct LogToSlogComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
+
+delegate_components! {
+    <Fields> LogToSlogComponents<Fields> {
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: Fields,
+    }
+}

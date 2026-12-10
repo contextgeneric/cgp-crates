@@ -116,8 +116,9 @@ fn log_quiet(&self, counter: &Counter) {
     log_info!(target: "recording::quiet", n = counter.bump(); "quiet {}", counter.bump());
 }
 
-/// The capturing logger, which rejects the target of `log_quiet`.
-fn logger() -> &'static Capture {
+/// The capturing logger, which rejects the target of `log_quiet`. Every test in the binary takes
+/// the logger through it, since the first call fixes the rejected targets.
+pub fn logger() -> &'static Capture {
     capture(LevelFilter::Trace, &["recording::quiet"])
 }
 

@@ -10,13 +10,13 @@ The crate is in development against `cgp`'s `v0.9.0` branch and is not yet publi
 ## Wiring the backend
 
 A context wires `LogToLog` as its log filter and as both of its loggers, the one for calls made
-with a receiver and the one for calls without, and wires the fields it adds to every call. The
-example adds none, and its context joins CGP's `DefaultNamespace` to wire each of these by its path:
+with a receiver and the one for calls without, and wires the fields it adds to every call. A context
+that joins CGP's `DefaultNamespace` wires all of these in one entry, through the crate's aggregate
+provider `LogToLogComponents`, which adds no fields by default:
 
 ```rust
-use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
-use cgp_log_log::LogToLog;
+use cgp_log_log::LogToLogComponents;
 
 #[derive(HasField)]
 pub struct App {
@@ -27,8 +27,7 @@ delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToLog,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToLogComponents,
     }
 }
 
@@ -40,6 +39,11 @@ fn greet(&self, #[implicit] name: &str) {
 
 App { name: "Ada".to_owned() }.greet();
 ```
+
+`LogToLogComponents<Fields>` takes the provider of the common fields as its parameter, such as a
+provider of the context's own that adds a request ID to every call. A context that wires
+`LogToLog<true>`, or that wires a level's filter apart, wires the backend by its paths instead, as
+`@cgp.core.log.[logger, filter]: LogToLog` beside `@cgp.core.log.fields: NoCommonLogFields`.
 
 Each call that the global logger admits reaches it as a record with the call's level, target,
 module path, file, line, and message, and with its fields as the record's key-values: the context's

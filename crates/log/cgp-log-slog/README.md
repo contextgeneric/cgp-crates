@@ -10,16 +10,17 @@ The crate is in development against `cgp`'s `v0.9.0` branch and is not yet publi
 ## Wiring the backend
 
 `slog` passes its loggers around as values rather than keeping one global logger, so a context gives
-the backend its logger. A context wires `LogToSlog` as its log filter and as both of its loggers, the
-one for calls made with a receiver and the one for calls without, wires `HasSlogLogger` to the field
-that holds its `slog` logger, and wires the fields it adds to every call. The example adds none, and
-its context joins CGP's `DefaultNamespace` to wire each of these by its path:
+the backend its logger. A context wires `LogToSlog` as its log filter and as both of its loggers,
+the one for calls made with a receiver and the one for calls without, wires `HasSlogLogger` to the
+field that holds its `slog` logger, and wires the fields it adds to every call. A context that joins
+CGP's `DefaultNamespace` wires the backend and the fields in one entry, through the crate's
+aggregate provider `LogToSlogComponents`, which adds no fields by default, and wires the getter
+beside it:
 
 ```rust
 use cgp::core::field::impls::UseField;
-use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
-use cgp_log_slog::{LogToSlog, SlogLoggerGetterComponent};
+use cgp_log_slog::{LogToSlogComponents, SlogLoggerGetterComponent};
 
 #[derive(HasField)]
 pub struct App {
@@ -31,8 +32,7 @@ delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.log.[logger, filter]: LogToSlog,
-        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.core.log: LogToSlogComponents,
         @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
     }
 }
@@ -49,6 +49,11 @@ let app = App {
 };
 app.greet();
 ```
+
+`LogToSlogComponents<Fields>` takes the provider of the common fields as its parameter, such as a
+provider of the context's own that adds a request ID to every call. A context that wires
+`LogToSlog<true>`, or that wires a level's filter apart, wires the backend by its paths instead, as
+`@cgp.core.log.[logger, filter]: LogToSlog` beside `@cgp.core.log.fields: NoCommonLogFields`.
 
 Each call reaches the context's logger as a record with the call's level, target as the record's
 tag, module path, file, line, and message, and with its fields as the record's key-values: the

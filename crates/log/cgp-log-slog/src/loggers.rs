@@ -4,7 +4,8 @@ use cgp::prelude::*;
 use slog::Logger;
 
 /// The `slog::Logger` a context logs to from a function with a receiver, which the context wires,
-/// such as to `UseField<Symbol!("slog_logger")>`. Its path in `DefaultNamespace` is `@cgp.log.slog`.
+/// such as to `UseField<Symbol!("slog_logger")>`. Its path in `DefaultNamespace` is
+/// `@cgp.log.slog`.
 #[cgp_getter]
 #[prefix(@cgp.log.slog in DefaultNamespace)]
 pub trait HasSlogLogger {
