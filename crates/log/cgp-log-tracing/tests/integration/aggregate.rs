@@ -52,7 +52,7 @@ fn log_aggregated_startup() {
 //   tracing with the call's own fields alone, and their callsites name no common field.
 // Relies on: `LogToTracing`'s recording tests (`recording.rs`); `NoCommonLogFields` gives no key.
 // Reaches: the aggregate provider joins the namespace, so the lookup of each logging component's
-// path reaches its own entries; the recorder admits every target.
+//   path reaches its own entries; the recorder admits every target.
 #[test]
 fn default_fields_add_no_common_field() {
     let recorder = record_with(accept_all, || {
@@ -82,7 +82,7 @@ fn default_fields_add_no_common_field() {
 //   fields ahead of the call's own on every call with a receiver.
 // Relies on: `RequestIdFields` gives one value per common key.
 // Reaches: the aggregate provider routes `@cgp.core.log.fields` to `RequestIdFields`, which reads
-// the context's `request_id`; the recorder admits "aggregate::context".
+//   the context's `request_id`; the recorder admits "aggregate::context".
 #[test]
 fn fields_parameter_adds_the_context_fields() {
     let recorder = record_with(accept_all, || {

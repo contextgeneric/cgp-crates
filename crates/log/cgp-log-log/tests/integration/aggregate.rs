@@ -58,7 +58,7 @@ fn log_aggregated_startup() {
 //   the logger with the call's own fields alone.
 // Relies on: `LogToLog`'s recording tests (`recording.rs`); `NoCommonLogFields` gives no key.
 // Reaches: the aggregate provider joins the namespace, so the lookup of each logging component's
-// path reaches its own entries; the capturing logger admits the "aggregate::" targets.
+//   path reaches its own entries; the capturing logger admits the "aggregate::" targets.
 #[test]
 fn default_fields_add_no_common_field() {
     let logger = logger();
@@ -79,7 +79,7 @@ fn default_fields_add_no_common_field() {
 //   fields ahead of the call's own on every call with a receiver.
 // Relies on: `RequestIdFields` gives one value per common key.
 // Reaches: the aggregate provider routes `@cgp.core.log.fields` to `RequestIdFields`, which reads
-// the context's `request_id`; the capturing logger admits "aggregate::fields".
+//   the context's `request_id`; the capturing logger admits "aggregate::fields".
 #[test]
 fn fields_parameter_adds_the_context_fields() {
     let logger = logger();
