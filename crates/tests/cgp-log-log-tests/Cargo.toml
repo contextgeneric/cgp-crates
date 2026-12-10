@@ -1,0 +1,16 @@
+[package]
+name         = "cgp-log-log-tests"
+version      = "0.0.0"
+publish      = false
+edition      = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+rust-version = { workspace = true }
+description  = "End-to-end tests of cgp-log-log under env_logger."
+
+[dependencies]
+cgp         = { workspace = true }
+cgp-log-log = { workspace = true }
+log         = { workspace = true, features = ["kv_std"] }
+env_logger  = { workspace = true, features = ["kv"] }

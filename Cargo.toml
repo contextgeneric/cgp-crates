@@ -7,6 +7,8 @@ members = [
     "crates/log/cgp-log-slog",
     "crates/log/cgp-log-tracing",
 
+    "crates/tests/cgp-log-log-tests",
+    "crates/tests/cgp-log-slog-tests",
     "crates/tests/cgp-log-tracing-tests",
 ]
 
@@ -33,3 +35,6 @@ tracing-core        = { version = "0.1.36", default-features = false, features =
 tracing-subscriber  = "0.3.23"
 log                 = "0.4.35"
 slog                = "2.8.2"
+# The real implementations that the end-to-end test crates under `crates/tests/` run.
+env_logger          = { version = "0.11.13", default-features = false }
+slog-term           = "2.9.2"

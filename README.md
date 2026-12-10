@@ -16,7 +16,8 @@ The crates are grouped by family, each in a directory of its own under `crates/`
 
 End-to-end tests, which run a crate under its library's real implementations, sit in unpublished
 crates under `crates/tests/`: `cgp-log-tracing-tests` runs the `tracing` backend under
-`tracing-subscriber`'s `EnvFilter` and `fmt`.
+`tracing-subscriber`'s `EnvFilter` and `fmt`, `cgp-log-log-tests` runs the `log` backend under
+`env_logger`, and `cgp-log-slog-tests` runs the `slog` backend under `slog-term`.
 
 The crates are in development against `cgp`'s `v0.9.0` branch, and they will be published after
 `cgp` 0.9.0 is released.
