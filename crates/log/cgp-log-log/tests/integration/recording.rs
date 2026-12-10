@@ -140,6 +140,7 @@ fn request_app() -> RequestApp {
 //   type's variant, by reading.
 // Reaches: the logger admits "recording::typed"; the `at` field records `line!()` on the macro
 //   call's first line, the line its site names, so the record's line is checked against the source.
+//   The `owned` field compiles only because the crate turns on `cgp`'s `alloc` feature.
 #[test]
 fn recorded_call_carries_its_site_message_and_typed_fields() {
     let logger = logger();
