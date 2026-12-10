@@ -1,4 +1,4 @@
-//! `LogToTracingComponents` wired at `@cgp.core.log` alone, by a context that joins
+//! `LogToTracingComponents` wired in one entry at `@cgp.core.log`, by a context that joins
 //! `DefaultNamespace`, with the default common fields and with a context's own.
 
 use cgp::prelude::*;

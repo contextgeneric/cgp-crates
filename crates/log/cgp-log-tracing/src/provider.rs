@@ -1,4 +1,5 @@
-//! `LogToTracing`, the provider that a context wires for `CanFilterLog` and `CanLog`.
+//! `LogToTracing`, the provider that a context wires for `CanFilterLog`, `CanLog`, and
+//! `CanLogWithContext`.
 
 use cgp::core::log::{
     HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite, Logger, LoggerComponent,
@@ -17,9 +18,9 @@ use crate::{AsTracingLevel, CommonKeys};
 /// macros do, and `LogToTracing<true>` repeats them, for a context whose filter is wired to another
 /// provider or that calls a logger directly.
 ///
-/// A context that wires it also wires its common fields, at `@cgp.core.log.fields` in
-/// `DefaultNamespace` or by `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it has
-/// none, since the callsite of each site names the context's common keys.
+/// A context that wires it also wires its common fields, since the callsite of each site names the
+/// context's common keys: at `@cgp.core.log.fields` in `DefaultNamespace`, or by
+/// `CommonLogFieldsGetterComponent` outside it, to `NoCommonLogFields` when it has none.
 ///
 /// A context in `DefaultNamespace` can wire it and its common fields in one entry through
 /// [`LogToTracingComponents`](crate::LogToTracingComponents).

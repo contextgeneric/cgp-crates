@@ -42,8 +42,9 @@ App { name: "Ada".to_owned() }.greet();
 
 `LogToLogComponents<Fields>` takes the provider of the common fields as its parameter, such as a
 provider of the context's own that adds a request ID to every call. A context that wires
-`LogToLog<true>`, or that wires a level's filter apart, wires the backend by its paths instead, as
-`@cgp.core.log.[logger, filter]: LogToLog` beside `@cgp.core.log.fields: NoCommonLogFields`.
+`LogToLog<true>`, or that wires one level's filter separately, wires the backend by its paths
+instead, as `@cgp.core.log.[logger, filter]: LogToLog` beside
+`@cgp.core.log.fields: NoCommonLogFields`.
 
 Each call that the global logger admits reaches it as a record with the call's level, target,
 module path, file, line, and message, and with its fields as the record's key-values: the context's

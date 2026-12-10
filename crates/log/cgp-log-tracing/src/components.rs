@@ -8,13 +8,14 @@ use cgp::prelude::*;
 
 use crate::LogToTracing;
 
-/// The aggregate provider that a context in `DefaultNamespace` wires at `@cgp.core.log` alone, as
-/// `@cgp.core.log: LogToTracingComponents`. It serves the log filter and both loggers through
-/// `LogToTracing` with its default `RECHECK`, and the common fields through `Fields`,
+/// The aggregate provider that serves all of `@cgp.core.log` for a context in `DefaultNamespace`,
+/// wired in one entry as `@cgp.core.log: LogToTracingComponents`. It routes the log filter and both
+/// loggers to `LogToTracing` with its default `RECHECK`, and the common fields to `Fields`,
 /// `NoCommonLogFields` by default.
 ///
-/// A context that needs `LogToTracing<true>`, or that wires a level's filter apart, wires the
-/// backend by its paths instead: an entry under `@cgp.core.log` beside this one conflicts with it.
+/// A context that needs `LogToTracing<true>`, or that wires a level's filter separately, wires the
+/// backend by its paths instead, since an entry under `@cgp.core.log` beside this one conflicts
+/// with it.
 pub struct LogToTracingComponents<Fields = NoCommonLogFields>(PhantomData<Fields>);
 
 delegate_components! {

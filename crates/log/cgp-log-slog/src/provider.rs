@@ -1,4 +1,5 @@
-//! `LogToSlog`, the provider that a context wires for `CanFilterLog` and `CanLog`.
+//! `LogToSlog`, the provider that a context wires for `CanFilterLog`, `CanLog`, and
+//! `CanLogWithContext`.
 
 use cgp::core::log::{
     HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite, Logger, LoggerComponent,
@@ -19,8 +20,8 @@ use crate::{AsSlogLevel, HasGlobalSlogLogger, HasSlogLogger};
 /// `LogToSlog<true>` repeats both checks.
 ///
 /// A context that logs through it from a function with a receiver wires `HasSlogLogger` and its
-/// common fields, and one that logs from a function without a receiver wires `HasGlobalSlogLogger`;
-/// in `DefaultNamespace` the getters sit at `@cgp.log.slog` and the common fields at
+/// common fields, and one that logs from a function without a receiver wires `HasGlobalSlogLogger`.
+/// In `DefaultNamespace` the getters sit at `@cgp.log.slog` and the common fields at
 /// `@cgp.core.log.fields`.
 ///
 /// A context in `DefaultNamespace` can wire it and its common fields in one entry through

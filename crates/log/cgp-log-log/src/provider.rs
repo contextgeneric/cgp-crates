@@ -1,4 +1,5 @@
-//! `LogToLog`, the provider that a context wires for `CanFilterLog` and `CanLog`.
+//! `LogToLog`, the provider that a context wires for `CanFilterLog`, `CanLog`, and
+//! `CanLogWithContext`.
 
 use cgp::core::log::{
     HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite, Logger, LoggerComponent,
@@ -18,9 +19,9 @@ use crate::record::{enabled, record};
 /// `LogToLog<true>` repeats them, for a context whose filter is wired to another provider or that
 /// calls a logger directly. Either way the global logger filters the record it receives.
 ///
-/// A context that logs through it from a function with a receiver also wires its common fields, at
-/// `@cgp.core.log.fields` in `DefaultNamespace` or by `CommonLogFieldsGetterComponent`, to
-/// `NoCommonLogFields` when it lacks them.
+/// A context that logs through it from a function with a receiver also wires its common fields: at
+/// `@cgp.core.log.fields` in `DefaultNamespace`, or by `CommonLogFieldsGetterComponent` outside it,
+/// to `NoCommonLogFields` when it lacks them.
 ///
 /// A context in `DefaultNamespace` can wire it and its common fields in one entry through
 /// [`LogToLogComponents`](crate::LogToLogComponents).

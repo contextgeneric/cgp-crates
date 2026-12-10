@@ -42,8 +42,9 @@ App { name: "Ada".to_owned() }.greet();
 
 `LogToTracingComponents<Fields>` takes the provider of the common fields as its parameter, such as a
 provider of the context's own that adds a request ID to every call. A context that wires
-`LogToTracing<true>`, or that wires a level's filter apart, wires the backend by its paths instead,
-as `@cgp.core.log.[logger, filter]: LogToTracing` beside `@cgp.core.log.fields: NoCommonLogFields`.
+`LogToTracing<true>`, or that wires one level's filter separately, wires the backend by its paths
+instead, as `@cgp.core.log.[logger, filter]: LogToTracing` beside
+`@cgp.core.log.fields: NoCommonLogFields`.
 
 Each call that the current `tracing` subscriber admits reaches it as an event with the call's level,
 target, file, line, and message, and with its fields: the context's common fields first, then the
