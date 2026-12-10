@@ -31,6 +31,9 @@ The repository is one Cargo workspace, and its checks are the commands that
 cargo +nightly-2026-11-16 fmt --all -- --check
 cargo clippy --workspace --all-features --all-targets -- -D warnings
 cargo test --workspace --all-features
+for crate in cgp-log-tracing cgp-log-log cgp-log-slog; do
+  cargo check -p "$crate" --all-targets --all-features
+done
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --all-features
 cargo +1.89 check --workspace --all-features
 ```
