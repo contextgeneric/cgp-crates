@@ -1,0 +1,71 @@
+# cgp-log-slog
+
+`cgp-log-slog` lets a Context-Generic Programming (CGP) context send its log calls to
+[`slog`](https://docs.rs/slog). A context picks a logging backend through its wiring, and this crate
+provides the one for `slog`, so the same logging code can write to `slog` in one context and to
+another library in the next.
+
+The crate is in development against `cgp`'s `v0.9.0` branch and is not yet published.
+
+## Wiring the backend
+
+`slog` passes its loggers around as values rather than keeping one global logger, so a context gives
+the backend its logger. A context wires `LogToSlog` for both logging components, the filter and the
+logger, wires `HasSlogLogger` to the field that holds its logger, and wires the fields it adds to
+every call, here none:
+
+```rust
+use cgp::core::field::impls::UseField;
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
+};
+use cgp::prelude::*;
+use cgp_log_slog::{LogToSlog, SlogLoggerGetterComponent};
+
+#[derive(HasField)]
+pub struct App {
+    pub name: String,
+    pub slog_logger: slog::Logger,
+}
+
+delegate_components! {
+    App {
+        [LoggerComponent, LogFilterComponent]: LogToSlog,
+        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
+        CommonLogFieldsGetterComponent: NoCommonLogFields,
+    }
+}
+
+#[cgp_fn]
+#[handle_log]
+fn greet(&self, #[implicit] name: &str) {
+    log_info!(user_id = 42u64; "Hello, {name}!");
+}
+
+let app = App {
+    name: "Ada".to_owned(),
+    slog_logger: slog::Logger::root(slog::Discard, slog::o!()),
+};
+app.greet();
+```
+
+Each call reaches the context's logger as a record with the call's level, target as the record's
+tag, module path, file, line, and message, and with its fields as the record's key-values: the
+context's common fields first, then the call's own. Numbers, booleans, strings, and errors keep their
+types, an absent `LogOption` leaves its key out, and every other value is recorded as text.
+
+A function without a receiver has no context value to read a logger from, so it logs to the logger
+that the context's `HasGlobalSlogLogger` gives. Only a context whose functions without a receiver log
+through `LogToSlog` needs to wire it.
+
+## Filtering
+
+The logging macros ask the filter before they evaluate a call's fields, but the filter has no
+context value and so cannot reach the context's logger. It checks only `slog`'s compile-time
+maximum level, as `slog`'s own macros do, which without `slog`'s level features is DEBUG in a debug
+build and INFO in a release build. The logger's drains filter each record afterwards. A call that a drain drops has
+therefore already evaluated its fields and format arguments, as it has under `slog`'s own macros.
+
+`LogToSlog`'s logger trusts the filter's answer. A context that wires the filter to another provider,
+or that calls the logger directly, wires `LogToSlog<true>` instead, whose logger repeats the
+compile-time check and asks the logger's `is_enabled` before it builds the record.
