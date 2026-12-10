@@ -1,0 +1,18 @@
+[package]
+name         = "cgp-log-tracing"
+version      = "0.1.0"
+readme       = "./README.md"
+edition      = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+rust-version = { workspace = true }
+homepage     = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+description  = "A CGP logging backend that records log calls through tracing."
+
+[dependencies]
+cgp          = { workspace = true }
+tracing      = { workspace = true }
+tracing-core = { workspace = true }

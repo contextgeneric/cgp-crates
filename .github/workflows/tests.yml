@@ -1,0 +1,79 @@
+name: Tests
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: short
+  CARGO_NET_RETRY: 10
+  RUSTUP_MAX_RETRIES: 10
+
+# Cancel in-progress runs when a new commit is pushed to the same PR, branch, or tag.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Every job runs one of the repository's checks, and this file is where that list lives, so a
+# contributor can reproduce any job from here. Each toolchain is installed from rustup.
+jobs:
+  fmt:
+    name: Rustfmt (nightly-2026-11-16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # `.rustfmt.toml` sets `group_imports` and `imports_granularity`, which are unstable
+      # options, so rustfmt needs a nightly. The channel is pinned so a reformat cannot land
+      # without a commit.
+      - name: Install the pinned nightly for rustfmt
+        run: rustup toolchain install nightly-2026-11-16 --profile minimal --component rustfmt
+      - run: cargo +nightly-2026-11-16 fmt --all -- --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - run: cargo clippy --workspace --all-features --all-targets -- -D warnings
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - run: cargo test --workspace --all-features --no-fail-fast
+
+  doc:
+    name: Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Build the docs with warnings denied
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --all-features
+
+  msrv:
+    name: Minimum Rust (1.89)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the declared minimum toolchain
+        run: rustup toolchain install 1.89 --profile minimal
+      - name: Check the workspace on the declared minimum
+        run: cargo +1.89 check --workspace --all-features

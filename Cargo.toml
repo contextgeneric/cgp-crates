@@ -1,0 +1,29 @@
+[workspace]
+
+resolver = "3"
+
+members = [
+    "crates/log/cgp-log-tracing",
+]
+
+[workspace.package]
+rust-version    = "1.89"
+edition         = "2024"
+license         = "Apache-2.0"
+repository      = "https://github.com/contextgeneric/cgp-crates"
+authors         = ["Soares Chen <soares.chen@maybevoid.com>"]
+homepage        = "https://contextgeneric.dev"
+keywords        = ["cgp", "traits", "dependency-injection"]
+categories      = ["rust-patterns"]
+
+[workspace.dependencies]
+# `cgp`'s `v0.9.0` branch, until `cgp` 0.9.0 is published.
+cgp                 = { git = "https://github.com/contextgeneric/cgp", branch = "v0.9.0" }
+
+cgp-log-tracing     = { version = "0.1.0", path = "./crates/log/cgp-log-tracing" }
+
+tracing             = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-core        = { version = "0.1.36", default-features = false, features = ["std"] }
+tracing-subscriber  = "0.3.23"
+log                 = "0.4.35"
+slog                = "2.8.2"
