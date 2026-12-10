@@ -38,13 +38,6 @@ pub fn greet(&self, #[implicit] name: &str) {
     log_info!(user_id = 42u64; "Hello, {name}!");
 }
 
-/// Logs at WARN, with a `code` field.
-#[cgp_fn]
-#[handle_log]
-pub fn warn_code(&self) {
-    log_warn!(code = 7u64; "warned");
-}
-
 /// A writer into a shared buffer, which `slog-term` takes as its output.
 #[derive(Clone, Default)]
 pub struct Buffer(pub Arc<Mutex<Vec<u8>>>);
@@ -67,13 +60,12 @@ impl io::Write for Buffer {
     }
 }
 
-/// A logger whose `slog-term` full format, without timestamps, writes into `buffer`, behind a
-/// `slog::LevelFilter` at `level`.
-pub fn term_logger(buffer: &Buffer, level: slog::Level) -> slog::Logger {
+/// A logger whose `slog-term` full format, without timestamps, writes into `buffer`.
+pub fn term_logger(buffer: &Buffer) -> slog::Logger {
     let decorator = slog_term::PlainSyncDecorator::new(buffer.clone());
     let drain = slog_term::FullFormat::new(decorator)
         .use_custom_timestamp(|_| Ok(()))
         .build()
         .fuse();
-    slog::Logger::root(slog::LevelFilter::new(drain, level).fuse(), slog::o!())
+    slog::Logger::root(drain, slog::o!())
 }

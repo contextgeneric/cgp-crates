@@ -234,14 +234,13 @@ fn recorded_call_carries_its_site_message_and_typed_fields() {
     );
 }
 
-// Property: for all contexts calling one generic function, and so one site, a record logged with
-//   a receiver carries the context's common fields ahead of the call's, in the context's own
-//   logger.
+// Property: for all contexts, a record logged with a receiver goes to the context's own logger,
+//   carrying the context's common fields ahead of the call's, and none for a context without them.
 // Relies on: `RequestIdFields` gives one value per common key.
 // Reaches: `SlogApp` wires `NoCommonLogFields` and `RequestApp` `RequestIdFields`, both calling
 //   `log_shared` with loggers that admit INFO.
 #[test]
-fn contexts_sharing_a_site_record_their_own_common_fields() {
+fn each_context_logs_its_common_fields_to_its_own_logger() {
     let plain = Capture::default();
     let request = Capture::default();
     slog_app(&plain, Level::Trace).log_shared();

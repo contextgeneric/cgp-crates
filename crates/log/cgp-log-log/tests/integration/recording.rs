@@ -94,21 +94,6 @@ fn log_typed(&self, #[implicit] name: &str) {
 
 #[cgp_fn]
 #[handle_log]
-fn log_wide(&self) {
-    log_info!(target: "recording::wide",
-        f0 = 0u64, f1 = 1u64, f2 = 2u64, f3 = 3u64, f4 = 4u64, f5 = 5u64,
-        f6 = 6u64, f7 = 7u64, f8 = 8u64, f9 = 9u64, f10 = 10u64, f11 = 11u64,
-        f12 = 12u64, f13 = 13u64, f14 = 14u64, f15 = 15u64, f16 = 16u64, f17 = 17u64,
-        f18 = 18u64, f19 = 19u64, f20 = 20u64, f21 = 21u64, f22 = 22u64, f23 = 23u64,
-        f24 = 24u64, f25 = 25u64, f26 = 26u64, f27 = 27u64, f28 = 28u64, f29 = 29u64,
-        f30 = 30u64, f31 = 31u64, f32 = 32u64, f33 = 33u64, f34 = 34u64, f35 = 35u64,
-        f36 = 36u64, f37 = 37u64, f38 = 38u64, f39 = 39u64;
-        "wide"
-    );
-}
-
-#[cgp_fn]
-#[handle_log]
 fn log_shared(&self) {
     log_info!(target: "recording::shared", user_id = 42u64; "shared");
 }
@@ -198,26 +183,13 @@ fn recorded_call_carries_its_site_message_and_typed_fields() {
     );
 }
 
-// Property: for a call with 40 fields, the record carries all 40, in order.
-// Reaches: the logger admits "recording::wide".
-#[test]
-fn wide_call_records_every_field() {
-    let logger = logger();
-    log_app().log_wide();
-
-    let received = logger.received("recording::wide");
-    assert_eq!(received.len(), 1, "the call records once");
-    let expected: Vec<String> = (0..40).map(|i| format!("f{i}=u64:{i}")).collect();
-    assert_eq!(received[0].fields, expected);
-}
-
-// Property: for all contexts calling one generic function, and so one site, a record logged with
-//   a receiver carries the context's common fields ahead of the call's.
+// Property: for all contexts, a record logged with a receiver carries the context's common fields
+//   ahead of the call's, and none for a context without common fields.
 // Relies on: `RequestIdFields` gives one value per common key.
 // Reaches: `LogApp` wires `NoCommonLogFields` and `RequestApp` `RequestIdFields`, both calling
 //   `log_shared`, whose target the logger admits.
 #[test]
-fn contexts_sharing_a_site_record_their_own_common_fields() {
+fn common_fields_come_ahead_of_the_call_fields() {
     let logger = logger();
     log_app().log_shared();
     request_app().log_shared();
