@@ -1,16 +1,15 @@
 //! `LogToLog`, the provider that a context wires for `CanFilterLog` and `CanLog`.
 
 use cgp::core::log::{
-    HasCommonLogFields, LogEvent, LogEventWithContext, LogFilter, LogFilterComponent, LogSite,
-    Logger, LoggerComponent,
+    HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite, Logger, LoggerComponent,
+    LoggerWithContext, LoggerWithContextComponent,
 };
 use cgp::prelude::*;
 
 use crate::AsLogLevel;
 use crate::record::{enabled, record};
 
-/// The `log` backend, a provider of `LogFilter` and of `Logger` for `LogEvent` and
-/// `LogEventWithContext`.
+/// The `log` backend, a provider of `LogFilter`, `Logger`, and `LoggerWithContext`.
 ///
 /// Its filter checks `log`'s maximum levels and asks the global logger's `enabled`, as `log`'s
 /// `log_enabled!` macro does, so a call that the logger rejects by its target evaluates nothing.
@@ -19,8 +18,9 @@ use crate::record::{enabled, record};
 /// `LogToLog<true>` repeats them, for a context whose filter is wired to another provider or that
 /// calls `log` directly. Either way the logger filters the record it receives.
 ///
-/// A context that logs through it from a function with a receiver also wires
-/// `CommonLogFieldsGetterComponent`, to `NoCommonLogFields` when it lacks common fields.
+/// A context that logs through it from a function with a receiver also wires its common fields, at
+/// `@cgp.core.log.fields` in `DefaultNamespace` or by `CommonLogFieldsGetterComponent`, to
+/// `NoCommonLogFields` when it lacks them.
 pub struct LogToLog<const RECHECK: bool = false>;
 
 #[cgp_impl(LogToLog<RECHECK>)]
@@ -48,14 +48,14 @@ where
 /// A call with a receiver records the context's common fields ahead of its own.
 #[cgp_impl(LogToLog<RECHECK>)]
 #[uses(HasCommonLogFields)]
-impl<'a, L, const RECHECK: bool> Logger<L, LogEventWithContext<'a, Self>>
+impl<'a, L, const RECHECK: bool> LoggerWithContext<L, LogEvent<'a>>
 where
     L: AsLogLevel,
 {
-    fn log(level: L, event: LogEventWithContext<'a, Self>) {
+    fn log_with_context(&self, level: L, event: LogEvent<'a>) {
         let level = level.log_level();
-        event.context.with_common_log_values(|common| {
-            record::<RECHECK>(level, Self::COMMON_LOG_KEYS, common, event.event)
+        self.with_common_log_values(|common| {
+            record::<RECHECK>(level, Self::COMMON_LOG_KEYS, common, event)
         })
     }
 }

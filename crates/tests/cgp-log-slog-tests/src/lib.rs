@@ -7,14 +7,13 @@ use std::io;
 use std::sync::{Arc, Mutex};
 
 use cgp::core::field::impls::UseField;
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
-};
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_slog::{LogToSlog, SlogLoggerGetterComponent};
 use slog::Drain;
 
-/// A context that logs through `LogToSlog` to the logger it holds, without common fields.
+/// A context that joins `DefaultNamespace` and wires `LogToSlog` for the logger and the filter by
+/// their paths, logging to the logger it holds, without common fields.
 #[derive(HasField)]
 pub struct App {
     /// The name the greeting logs.
@@ -25,9 +24,11 @@ pub struct App {
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
-        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
     }
 }
 

@@ -8,7 +8,7 @@ use core::fmt;
 
 use cgp::core::log::{
     CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogFilterComponent, LogOption,
-    LogPrimitive, LogValue, LoggerComponent, NoCommonLogFields,
+    LogPrimitive, LogValue, LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
@@ -23,7 +23,7 @@ pub struct LogApp {
 
 delegate_components! {
     LogApp {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
@@ -48,7 +48,7 @@ pub struct RequestApp {
 
 delegate_components! {
     RequestApp {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog,
         CommonLogFieldsGetterComponent: RequestIdFields,
     }
 }
@@ -212,9 +212,9 @@ fn common_fields_come_ahead_of_the_call_fields() {
     );
 }
 
-// Property: a function without a receiver logs through the backend as a `LogEvent`, whose record
+// Property: a function without a receiver logs through the backend's `Logger`, whose record
 //   carries the call's own fields and none of the context's common fields.
-// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` passes a `LogEvent`, and the logger
+// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` calls `CanLog::log`, and the logger
 //   admits "recording::static".
 #[test]
 fn function_without_a_receiver_logs_without_common_fields() {

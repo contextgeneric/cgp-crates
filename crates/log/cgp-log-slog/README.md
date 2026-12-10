@@ -10,15 +10,14 @@ The crate is in development against `cgp`'s `v0.9.0` branch and is not yet publi
 ## Wiring the backend
 
 `slog` passes its loggers around as values rather than keeping one global logger, so a context gives
-the backend its logger. A context wires `LogToSlog` for both logging components, the filter and the
-logger, wires `HasSlogLogger` to the field that holds its logger, and wires the fields it adds to
-every call, here none:
+the backend its logger. A context wires `LogToSlog` as its log filter and as both of its loggers, the
+one for calls made with a receiver and the one for calls without, wires `HasSlogLogger` to the field
+that holds its `slog` logger, and wires the fields it adds to every call. The example adds none, and
+its context joins CGP's `DefaultNamespace` to wire each of these by its path:
 
 ```rust
 use cgp::core::field::impls::UseField;
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
-};
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_slog::{LogToSlog, SlogLoggerGetterComponent};
 
@@ -30,9 +29,11 @@ pub struct App {
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
-        SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToSlog,
+        @cgp.core.log.fields: NoCommonLogFields,
+        @cgp.log.slog.SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
     }
 }
 

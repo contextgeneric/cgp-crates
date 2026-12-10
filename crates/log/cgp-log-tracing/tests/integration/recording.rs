@@ -10,7 +10,7 @@ use core::fmt;
 use cgp::core::log::{
     CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LevelInfo, LogEvent, LogFields,
     LogFilterComponent, LogOption, LogPrimitive, LogSite, LogValue, LoggerComponent,
-    NoCommonLogFields,
+    LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
@@ -25,7 +25,7 @@ pub struct TracingApp {
 
 delegate_components! {
     TracingApp {
-        [LoggerComponent, LogFilterComponent]: LogToTracing,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToTracing,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
@@ -50,7 +50,7 @@ pub struct RequestApp {
 
 delegate_components! {
     RequestApp {
-        [LoggerComponent, LogFilterComponent]: LogToTracing,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToTracing,
         CommonLogFieldsGetterComponent: RequestIdFields,
     }
 }
@@ -60,7 +60,7 @@ pub struct RecheckApp;
 
 delegate_components! {
     RecheckApp {
-        [LoggerComponent, LogFilterComponent]: LogToTracing<true>,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToTracing<true>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
@@ -273,9 +273,9 @@ fn contexts_sharing_a_site_record_their_own_common_fields() {
     );
 }
 
-// Property: a function without a receiver logs through the backend as a `LogEvent`; its callsite
-//   names the context's common fields, and its event leaves them without values.
-// Reaches: `log_startup` has no receiver, so `#[handle_log]` passes a `LogEvent`, and the recorder
+// Property: a function without a receiver logs through the backend's `Logger`; its callsite names
+//   the context's common fields, and its event leaves them without values.
+// Reaches: `log_startup` has no receiver, so `#[handle_log]` calls `CanLog::log`, and the recorder
 //   admits "recording::static".
 #[test]
 fn function_without_a_receiver_logs_without_common_values() {

@@ -9,13 +9,12 @@ The crate is in development against `cgp`'s `v0.9.0` branch and is not yet publi
 
 ## Wiring the backend
 
-A context wires `LogToLog` for both logging components, the filter and the logger, and wires the
-fields it adds to every call, here none:
+A context wires `LogToLog` as its log filter and as both of its loggers, the one for calls made
+with a receiver and the one for calls without, and wires the fields it adds to every call. The
+example adds none, and its context joins CGP's `DefaultNamespace` to wire each of these by its path:
 
 ```rust
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
-};
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
 
@@ -26,8 +25,10 @@ pub struct App {
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.fields: NoCommonLogFields,
     }
 }
 

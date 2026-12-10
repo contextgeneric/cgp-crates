@@ -10,7 +10,7 @@ use core::cell::Cell;
 
 use cgp::core::log::{
     CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields, LogFilterComponent, LogSite,
-    LoggerComponent, NoCommonLogFields,
+    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
@@ -21,7 +21,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
@@ -31,7 +31,7 @@ pub struct RecheckApp;
 
 delegate_components! {
     RecheckApp {
-        [LoggerComponent, LogFilterComponent]: LogToLog<true>,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToLog<true>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }

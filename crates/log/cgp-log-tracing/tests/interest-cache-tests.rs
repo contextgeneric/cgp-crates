@@ -12,7 +12,8 @@ use core::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
+    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent,
+    LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
@@ -24,7 +25,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToTracing,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToTracing,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }

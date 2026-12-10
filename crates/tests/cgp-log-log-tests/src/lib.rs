@@ -8,13 +8,12 @@ use std::cell::Cell;
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent, NoCommonLogFields,
-};
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
 
-/// A context that logs through `LogToLog`, without common fields.
+/// A context that joins `DefaultNamespace` and wires `LogToLog` for the logger and the filter by
+/// their paths, without common fields.
 #[derive(HasField)]
 pub struct App {
     /// The name the greeting logs.
@@ -23,8 +22,10 @@ pub struct App {
 
 delegate_components! {
     App {
-        [LoggerComponent, LogFilterComponent]: LogToLog,
-        CommonLogFieldsGetterComponent: NoCommonLogFields,
+        namespace DefaultNamespace;
+
+        @cgp.core.log.[logger, filter]: LogToLog,
+        @cgp.core.log.fields: NoCommonLogFields,
     }
 }
 

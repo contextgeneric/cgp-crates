@@ -9,9 +9,9 @@ use std::sync::OnceLock;
 
 use cgp::core::field::impls::UseField;
 use cgp::core::log::{
-    CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LevelDebug, LogEvent,
-    LogEventWithContext, LogFields, LogFilterComponent, LogOption, LogPrimitive, LogSite, LogValue,
-    LoggerComponent, NoCommonLogFields,
+    CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields,
+    LogFilterComponent, LogOption, LogPrimitive, LogSite, LogValue, LoggerComponent,
+    LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_slog::{
@@ -29,7 +29,7 @@ pub struct SlogApp {
 
 delegate_components! {
     SlogApp {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
@@ -56,7 +56,7 @@ pub struct RequestApp {
 
 delegate_components! {
     RequestApp {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: RequestIdFields,
     }
@@ -79,7 +79,8 @@ impl GlobalSlogLoggerGetter {
     }
 }
 
-/// A context whose functions without a receiver log to the global logger.
+/// A context whose functions without a receiver log to the global logger. It logs only from such
+/// functions, so it leaves `LoggerWithContextComponent` unwired.
 pub struct StaticApp;
 
 delegate_components! {
@@ -89,7 +90,7 @@ delegate_components! {
     }
 }
 
-/// A context whose logger trusts its caller, for calls of `log` without the filter.
+/// A context whose logger trusts its caller, for calls of `log_with_context` without the filter.
 #[derive(HasField)]
 pub struct TrustApp {
     pub slog_logger: slog::Logger,
@@ -97,13 +98,14 @@ pub struct TrustApp {
 
 delegate_components! {
     TrustApp {
-        [LoggerComponent, LogFilterComponent]: LogToSlog,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
 }
 
-/// A context whose logger asks the logger's `is_enabled`, for calls of `log` without the filter.
+/// A context whose logger asks the logger's `is_enabled`, for calls of `log_with_context` without
+/// the filter.
 #[derive(HasField)]
 pub struct RecheckApp {
     pub slog_logger: slog::Logger,
@@ -111,7 +113,7 @@ pub struct RecheckApp {
 
 delegate_components! {
     RecheckApp {
-        [LoggerComponent, LogFilterComponent]: LogToSlog<true>,
+        [LoggerComponent, LoggerWithContextComponent, LogFilterComponent]: LogToSlog<true>,
         SlogLoggerGetterComponent: UseField<Symbol!("slog_logger")>,
         CommonLogFieldsGetterComponent: NoCommonLogFields,
     }
@@ -264,9 +266,9 @@ fn each_context_logs_its_common_fields_to_its_own_logger() {
     );
 }
 
-// Property: a function without a receiver logs as a `LogEvent` to the logger the context's
-//   `HasGlobalSlogLogger` gives, with the call's own fields.
-// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` passes a `LogEvent`, and `StaticApp`
+// Property: a function without a receiver logs through the backend's `Logger` to the logger the
+//   context's `HasGlobalSlogLogger` gives, with the call's own fields.
+// Reaches: `log_startup` lacks a receiver, so `#[handle_log]` calls `CanLog::log`, and `StaticApp`
 //   wires `GlobalCapture`, whose logger records every level.
 #[test]
 fn function_without_a_receiver_logs_to_the_global_logger() {
@@ -339,12 +341,12 @@ fn call_a_drain_drops_still_evaluates_its_fields() {
     assert!(capture.received("recording::dropped").is_empty());
 }
 
-// Property: with RECHECK, `log` records nothing at a level the logger's `is_enabled` rejects,
-//   without a call of `log_enabled`, while the default `log` trusts its caller and passes the record
-//   on.
-// Reaches: the test calls `log` directly at DEBUG with each context's logger over a drain whose
-//   `is_enabled` rejects DEBUG but which records every record it receives, so only the backend's
-//   own check can keep the record from it.
+// Property: with RECHECK, `log_with_context` records nothing at a level the logger's `is_enabled`
+//   rejects, without a call of `log_enabled`, while the default `log_with_context` trusts its caller
+//   and passes the record on.
+// Reaches: the test calls `log_with_context` directly at DEBUG with each context's logger over a
+//   drain whose `is_enabled` rejects DEBUG but which records every record it receives, so only the
+//   backend's own check can keep the record from it.
 #[test]
 fn recheck_drops_records_the_logger_rejects() {
     static SITE: LogSite = LogSite::new("recording::direct", module_path!(), file!(), 1);
@@ -361,20 +363,8 @@ fn recheck_drops_records_the_logger_rejects() {
     let trust_app = TrustApp {
         slog_logger: logger(&trusted),
     };
-    <RecheckApp as CanLog<LevelDebug, LogEventWithContext<'_, RecheckApp>>>::log(
-        LevelDebug,
-        LogEventWithContext {
-            context: &recheck_app,
-            event: event(),
-        },
-    );
-    <TrustApp as CanLog<LevelDebug, LogEventWithContext<'_, TrustApp>>>::log(
-        LevelDebug,
-        LogEventWithContext {
-            context: &trust_app,
-            event: event(),
-        },
-    );
+    recheck_app.log_with_context(LevelDebug, event());
+    trust_app.log_with_context(LevelDebug, event());
 
     assert!(
         rechecked.received("recording::direct").is_empty(),
