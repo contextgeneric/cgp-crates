@@ -6,7 +6,7 @@
 
 use std::sync::{Mutex, OnceLock};
 
-use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::core::log_extra::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
 use log::kv::{self, Key, VisitSource, VisitValue};
 use log::{Level, LevelFilter, Log, Metadata, Record};

@@ -2,7 +2,7 @@
 
 use core::fmt::Display;
 
-use cgp::core::log::{LogEvent, LogPrimitive, LogValue};
+use cgp::core::log_extra::{LogEvent, LogPrimitive, LogValue};
 use log::kv::{self, Key, Source, VisitSource};
 use log::{Level, Metadata, Record};
 
@@ -61,8 +61,8 @@ pub fn record<const RECHECK: bool>(
 
 /// The fields of one record, the common fields first, as a `log` key-value source.
 ///
-/// `log`'s traits cannot be implemented on `cgp-log`'s types outside both crates, so the record
-/// borrows the fields through this local type.
+/// `log`'s traits cannot be implemented on `cgp-log-extra`'s types outside both crates, so the
+/// record borrows the fields through this local type.
 struct KeyValues<'a> {
     common_keys: &'a [&'static str],
     common: &'a [&'a dyn LogValue],
@@ -85,8 +85,8 @@ impl Source for KeyValues<'_> {
 
 /// `value` as `log` records it, or `None` for an absent value, whose pair the record leaves out.
 ///
-/// The `Display` and `Any` values, and any kind `cgp-log` adds later, are recorded through the
-/// value's own `Display`, which `LogValue` requires. For a `Display` value that output is the
+/// The `Display` and `Any` values, and any kind `cgp-log-extra` adds later, are recorded through
+/// the value's own `Display`, which `LogValue` requires. For a `Display` value that output is the
 /// wrapped value's, and for an `Any` value it is the type's own.
 fn to_kv_value(value: &dyn LogValue) -> Option<kv::Value<'_>> {
     Some(match value.log_value() {

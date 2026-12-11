@@ -1,6 +1,6 @@
 //! The filter's decision and the record that a context's `slog::Logger` receives.
 
-use cgp::core::log::{LogEvent, LogPrimitive, LogValue};
+use cgp::core::log_extra::{LogEvent, LogPrimitive, LogValue};
 use slog::{
     BorrowedKV, Drain, KV, Level, Logger, Record, RecordLocation, RecordStatic, Serializer,
 };
@@ -67,8 +67,8 @@ pub fn record<const RECHECK: bool>(
 
 /// The fields of one record, the common fields first, as `slog` key-values.
 ///
-/// `slog`'s traits cannot be implemented on `cgp-log`'s types outside both crates, so the record
-/// borrows the fields through this local type.
+/// `slog`'s traits cannot be implemented on `cgp-log-extra`'s types outside both crates, so the
+/// record borrows the fields through this local type.
 struct KeyValues<'a> {
     common_keys: &'a [&'static str],
     common: &'a [&'a dyn LogValue],
@@ -90,7 +90,7 @@ impl KV for KeyValues<'_> {
 /// Emits `value` under `key` through its typed `Serializer` method, or nothing for an absent
 /// value.
 ///
-/// The `Display` and `Any` values, and any kind `cgp-log` adds later, are emitted through the
+/// The `Display` and `Any` values, and any kind `cgp-log-extra` adds later, are emitted through the
 /// value's own `Display`, which `LogValue` requires. For a `Display` value that output is the
 /// wrapped value's, and for an `Any` value it is the type's own.
 fn emit(serializer: &mut dyn Serializer, key: &'static str, value: &dyn LogValue) -> slog::Result {

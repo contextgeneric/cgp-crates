@@ -2,7 +2,7 @@
 
 use core::fmt::{Arguments, Debug, Display};
 
-use cgp::core::log::{LogEvent, LogPrimitive, LogSite, LogValue};
+use cgp::core::log_extra::{LogEvent, LogPrimitive, LogSite, LogValue};
 use tracing_core::field::{self, DebugValue, DisplayValue, Value};
 use tracing_core::{Event, Level, LevelFilter, Metadata, dispatcher};
 
@@ -27,8 +27,8 @@ impl<'a> Recorded<'a> {
     /// `value` in the shape `tracing` records it, or `None` for an absent value, whose field the
     /// callsite still names but whose slot stays empty, so a subscriber's visitor never sees it.
     ///
-    /// The `Display` and `Any` values, and any kind `cgp-log` adds later, lack a typed path in
-    /// `tracing`, so they are recorded through the value's own `Display`, which `LogValue`
+    /// The `Display` and `Any` values, and any kind `cgp-log-extra` adds later, lack a typed path
+    /// in `tracing`, so they are recorded through the value's own `Display`, which `LogValue`
     /// requires. For a `Display` value that output is the wrapped value's, and for an `Any` value
     /// it is the type's own.
     fn new(value: &'a dyn LogValue) -> Option<Self> {

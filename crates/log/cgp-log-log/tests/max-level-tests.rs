@@ -8,9 +8,10 @@ pub mod support;
 
 use core::cell::Cell;
 
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields, LogFilterComponent, LogSite,
-    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
+use cgp::core::log::{LevelDebug, LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::{
+    CommonLogFieldsGetterComponent, LogEvent, LogFields, LogFilterComponent, LogSite,
+    NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;

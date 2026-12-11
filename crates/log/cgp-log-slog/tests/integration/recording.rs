@@ -7,10 +7,10 @@ use core::cell::Cell;
 use core::fmt;
 
 use cgp::core::field::impls::UseField;
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields, LogFilterComponent, LogOption,
-    LogPrimitive, LogSite, LogValue, LoggerComponent, LoggerWithContextComponent,
-    NoCommonLogFields,
+use cgp::core::log::{LevelDebug, LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::{
+    CommonLogFieldsGetterComponent, LogEvent, LogFields, LogFilterComponent, LogOption,
+    LogPrimitive, LogSite, LogValue, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_slog::{GlobalSlogLoggerGetterComponent, LogToSlog, SlogLoggerGetterComponent};
@@ -86,7 +86,7 @@ delegate_components! {
     }
 }
 
-/// A type `cgp-log` does not know, which reaches the backend as `LogPrimitive::Any`.
+/// A type `cgp-log-extra` does not know, which reaches the backend as `LogPrimitive::Any`.
 pub struct RequestId(u64);
 
 impl fmt::Display for RequestId {

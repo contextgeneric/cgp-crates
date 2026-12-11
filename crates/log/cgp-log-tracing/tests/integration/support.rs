@@ -5,7 +5,7 @@ use core::fmt::Debug;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::core::log_extra::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
 use tracing_core::field::{Field, Visit};
 use tracing_core::span::{Attributes, Id, Record};

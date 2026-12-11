@@ -4,7 +4,7 @@
 use std::fmt::Arguments;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use cgp::core::log::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
+use cgp::core::log_extra::{CommonLogFieldsGetter, CommonLogFieldsGetterComponent, LogValue};
 use cgp::prelude::*;
 use cgp_log_slog::{GlobalSlogLoggerGetter, GlobalSlogLoggerGetterComponent};
 use slog::{Drain, Key, Level, Never, OwnedKVList, Record, Serializer};

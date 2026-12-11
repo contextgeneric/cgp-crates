@@ -6,9 +6,10 @@
 use core::cell::Cell;
 use core::fmt;
 
-use cgp::core::log::{
+use cgp::core::log::{LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::{
     CommonLogFieldsGetterComponent, LogFilterComponent, LogOption, LogPrimitive, LogValue,
-    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
+    NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
@@ -40,7 +41,7 @@ delegate_components! {
     }
 }
 
-/// A type `cgp-log` does not know, which reaches the backend as `LogPrimitive::Any`.
+/// A type `cgp-log-extra` does not know, which reaches the backend as `LogPrimitive::Any`.
 pub struct RequestId(u64);
 
 impl fmt::Display for RequestId {

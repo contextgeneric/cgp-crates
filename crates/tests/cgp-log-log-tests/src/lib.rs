@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use cgp::core::log::NoCommonLogFields;
+use cgp::core::log_extra::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;
 

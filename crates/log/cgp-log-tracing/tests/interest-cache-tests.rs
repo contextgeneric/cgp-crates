@@ -11,10 +11,8 @@ use core::cell::Cell;
 use core::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use cgp::core::log::{
-    CommonLogFieldsGetterComponent, LogFilterComponent, LoggerComponent,
-    LoggerWithContextComponent, NoCommonLogFields,
-};
+use cgp::core::log::{LoggerComponent, LoggerWithContextComponent};
+use cgp::core::log_extra::{CommonLogFieldsGetterComponent, LogFilterComponent, NoCommonLogFields};
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
 use support::Recorder;
