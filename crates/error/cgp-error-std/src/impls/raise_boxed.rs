@@ -13,10 +13,10 @@ use crate::{Error, StringError, WrapError};
 /// Boxes a standard error without formatting it, so the source stays available to `downcast_ref`
 /// and to the error chain, and wraps a `Display` detail in a [`WrapError`].
 ///
-/// It also raises a message of `#[handle_error]`, an [`ArgumentsWithContext`] or a
-/// [`FormattedArguments`], as a [`StringError`] holding its text, and wraps with its text in a
-/// [`WrapError`]. The raiser picks the conversion through [`ErrorImplKind`] and the wrapper
-/// through [`DisplayImplKind`], so one wiring line serves both kinds of source.
+/// It also raises the formatted message of `#[handle_error]`, a [`FormattedArguments`], as a
+/// [`StringError`] holding its text, and wraps with its text in a [`WrapError`]. The raiser picks
+/// the conversion through [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so one
+/// wiring line serves both kinds of source.
 pub struct RaiseBoxedStdError;
 
 /// Converts a source error of the kind `Kind` into a boxed standard [`Error`], for
@@ -36,12 +36,6 @@ where
 {
     fn into_boxed_error(self) -> Error {
         Box::new(self)
-    }
-}
-
-impl<Context: ?Sized> IntoBoxedError<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_boxed_error(self) -> Error {
-        Box::new(StringError::from(self.arguments.to_string()))
     }
 }
 
@@ -67,12 +61,6 @@ where
 {
     fn into_boxed_context(self) -> String {
         self.to_string()
-    }
-}
-
-impl<Context: ?Sized> IntoBoxedContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_boxed_context(self) -> String {
-        self.arguments.to_string()
     }
 }
 

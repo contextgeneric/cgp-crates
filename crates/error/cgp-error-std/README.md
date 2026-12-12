@@ -25,12 +25,18 @@ are the types they build:
 | `WrapError` | — | a standard error holding a detail message and the error it wraps, returned as its `source` |
 
 A context that raises standard errors and the formatted messages of `#[handle_error]` wires
-`RaiseBoxedStdError` to both error components in one line:
+`RaiseBoxedStdError` to both error components in one line. A `#[handle_error]` function with a
+receiver, such as `parse_port` below, raises and wraps through the components with a context, and
+`RaiseErrorWithoutContext` and `WrapErrorWithoutContext` forward those calls to `RaiseBoxedStdError`:
 
 ```rust
 use core::num::ParseIntError;
 
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 use cgp_error_std::{RaiseBoxedStdError, UseBoxedStdError};
 
@@ -50,6 +56,8 @@ delegate_components! {
     App {
         ErrorTypeProviderComponent: UseBoxedStdError,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseBoxedStdError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }
 
@@ -71,7 +79,6 @@ message once, while `{:#}` and `{:?}` print the whole chain.
 
 A `String` is not a standard error, so raising one needs `DisplayBoxedStdError` or
 `DebugBoxedStdError`, and the debug form prints it with quotes. Routing it there takes
-`open ErrorRaiserComponent` and an entry for each source type, and the formatted messages then need
-entries of their own: `@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseBoxedStdError` and
-the same entry for `ArgumentsWithContext<'a, App>`.
+`open ErrorRaiserComponent` and an entry for each source type, and the formatted message then needs
+an entry of its own: `@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseBoxedStdError`.
 

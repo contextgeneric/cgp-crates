@@ -11,10 +11,10 @@ use cgp::prelude::*;
 /// available to `downcast_ref` and to the error chain, and wraps a detail with `wrap_err`. The
 /// report records the location that called `raise_error`.
 ///
-/// It also raises a message of `#[handle_error]`, an [`ArgumentsWithContext`] or a
-/// [`FormattedArguments`], as a new error holding its text, and wraps with its text. The raiser
-/// picks the conversion through [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so
-/// one wiring line serves both kinds of source.
+/// It also raises the formatted message of `#[handle_error]`, a [`FormattedArguments`], as a new
+/// error holding its text, and wraps with its text. The raiser picks the conversion through
+/// [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so one wiring line serves both
+/// kinds of source.
 pub struct RaiseEyreError;
 
 /// Converts a source error of the kind `Kind` into an [`eyre::Report`], for [`RaiseEyreError`].
@@ -33,12 +33,6 @@ where
 {
     fn into_eyre_report(self) -> eyre::Report {
         self.into()
-    }
-}
-
-impl<Context: ?Sized> IntoEyreReport<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_eyre_report(self) -> eyre::Report {
-        eyre::Report::msg(self.arguments.to_string())
     }
 }
 
@@ -64,12 +58,6 @@ where
 {
     fn into_eyre_context(self, report: eyre::Report) -> eyre::Report {
         report.wrap_err(self)
-    }
-}
-
-impl<Context: ?Sized> IntoEyreContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_eyre_context(self, report: eyre::Report) -> eyre::Report {
-        report.wrap_err::<String>(self.arguments.to_string())
     }
 }
 

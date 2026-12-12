@@ -1,6 +1,6 @@
 //! The filter's decision and the record that a context's `slog::Logger` receives.
 
-use cgp::core::log_extra::{LogEvent, LogPrimitive, LogValue};
+use cgp::core::log::{LogEvent, LogPrimitive, LogValue};
 use slog::{
     BorrowedKV, Drain, KV, Level, Logger, Record, RecordLocation, RecordStatic, Serializer,
 };

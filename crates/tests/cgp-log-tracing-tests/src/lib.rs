@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use cgp::core::log_extra::NoCommonLogFields;
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 use cgp_log_tracing::LogToTracing;
 use tracing_core::{Event, Level, Subscriber};

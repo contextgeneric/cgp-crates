@@ -21,12 +21,18 @@ Each provider goes into the wiring under the components its row names:
 | `DisplayEyreError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Display` value as a message formatted with `{}` |
 
 A context that raises standard errors and the formatted messages of `#[handle_error]` wires
-`RaiseEyreError` to both error components in one line:
+`RaiseEyreError` to both error components in one line. A `#[handle_error]` function with a
+receiver, such as `parse_port` below, raises and wraps through the components with a context, and
+`RaiseErrorWithoutContext` and `WrapErrorWithoutContext` forward those calls to `RaiseEyreError`:
 
 ```rust
 use core::num::ParseIntError;
 
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 use cgp_error_eyre::{RaiseEyreError, UseEyreError};
 
@@ -46,6 +52,8 @@ delegate_components! {
     App {
         ErrorTypeProviderComponent: UseEyreError,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }
 
@@ -63,9 +71,8 @@ fn main() {
 
 A `String` is not a standard error, so raising one needs `DisplayEyreError` or `DebugEyreError`, and
 the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
-entry for each source type, and the formatted messages then need entries of their own:
-`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseEyreError` and the same entry for
-`ArgumentsWithContext<'a, App>`.
+entry for each source type, and the formatted message then needs an entry of its own:
+`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseEyreError`.
 
 The crate enables eyre's `auto-install` feature, so eyre's default report handler is installed the
 first time a report is built. To use another handler, such as `color-eyre`, install it with

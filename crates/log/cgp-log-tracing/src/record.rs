@@ -2,7 +2,7 @@
 
 use core::fmt::{Arguments, Debug, Display};
 
-use cgp::core::log_extra::{LogEvent, LogPrimitive, LogSite, LogValue};
+use cgp::core::log::{LogEvent, LogPrimitive, LogSite, LogValue};
 use tracing_core::field::{self, DebugValue, DisplayValue, Value};
 use tracing_core::{Event, Level, LevelFilter, Metadata, dispatcher};
 

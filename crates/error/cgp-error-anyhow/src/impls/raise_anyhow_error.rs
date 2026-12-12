@@ -11,10 +11,10 @@ use cgp::prelude::*;
 /// Raises a standard error into [`anyhow::Error`] without formatting it, so the source stays
 /// available to `downcast_ref` and to the error chain, and wraps a detail as anyhow context.
 ///
-/// It also raises a message of `#[handle_error]`, an [`ArgumentsWithContext`] or a
-/// [`FormattedArguments`], as a new error holding its text, and wraps with its text. The raiser
-/// picks the conversion through [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so
-/// one wiring line serves both kinds of source.
+/// It also raises the formatted message of `#[handle_error]`, a [`FormattedArguments`], as a new
+/// error holding its text, and wraps with its text. The raiser picks the conversion through
+/// [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so one wiring line serves both
+/// kinds of source.
 pub struct RaiseAnyhowError;
 
 /// Converts a source error of the kind `Kind` into an [`anyhow::Error`], for
@@ -34,12 +34,6 @@ where
 {
     fn into_anyhow_error(self) -> anyhow::Error {
         self.into()
-    }
-}
-
-impl<Context: ?Sized> IntoAnyhowError<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_anyhow_error(self) -> anyhow::Error {
-        anyhow!("{}", self.arguments)
     }
 }
 
@@ -65,12 +59,6 @@ where
 {
     fn into_anyhow_context(self, error: anyhow::Error) -> anyhow::Error {
         error.context(self)
-    }
-}
-
-impl<Context: ?Sized> IntoAnyhowContext<IsUnimplemented> for ArgumentsWithContext<'_, Context> {
-    fn into_anyhow_context(self, error: anyhow::Error) -> anyhow::Error {
-        error.context::<String>(self.arguments.to_string())
     }
 }
 

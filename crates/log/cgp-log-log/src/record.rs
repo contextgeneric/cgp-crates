@@ -2,7 +2,7 @@
 
 use core::fmt::Display;
 
-use cgp::core::log_extra::{LogEvent, LogPrimitive, LogValue};
+use cgp::core::log::{LogEvent, LogPrimitive, LogValue};
 use log::kv::{self, Key, Source, VisitSource};
 use log::{Level, Metadata, Record};
 

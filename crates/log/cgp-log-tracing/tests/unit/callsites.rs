@@ -6,7 +6,7 @@ use core::ptr;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Barrier;
 
-use cgp::core::log_extra::LogSite;
+use cgp::core::log::LogSite;
 use cgp_log_tracing::{
     AddressMap, CommonKeys, NO_COMMON_KEYS, SiteCallsites, SiteKey, callsite_in, entry_in,
 };

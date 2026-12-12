@@ -3,7 +3,7 @@
 
 use core::marker::PhantomData;
 
-use cgp::core::log_extra::NoCommonLogFields;
+use cgp::core::log::NoCommonLogFields;
 use cgp::prelude::*;
 
 use crate::LogToSlog;

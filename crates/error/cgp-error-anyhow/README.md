@@ -21,12 +21,18 @@ Each provider goes into the wiring under the components its row names:
 | `DisplayAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Display` value as a message formatted with `{}` |
 
 A context that raises standard errors and the formatted messages of `#[handle_error]` wires
-`RaiseAnyhowError` to both error components in one line:
+`RaiseAnyhowError` to both error components in one line. A `#[handle_error]` function with a
+receiver, such as `parse_port` below, raises and wraps through the components with a context, and
+`RaiseErrorWithoutContext` and `WrapErrorWithoutContext` forward those calls to `RaiseAnyhowError`:
 
 ```rust
 use core::num::ParseIntError;
 
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowError};
 
@@ -46,6 +52,8 @@ delegate_components! {
     App {
         ErrorTypeProviderComponent: UseAnyhowError,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }
 
@@ -63,9 +71,8 @@ fn main() {
 
 A `String` is not a standard error, so raising one needs `DisplayAnyhowError` or `DebugAnyhowError`,
 and the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
-entry for each source type, and the formatted messages then need entries of their own:
-`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError` and the same entry for
-`ArgumentsWithContext<'a, App>`.
+entry for each source type, and the formatted message then needs an entry of its own:
+`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError`.
 
 The crate itself is `no_std` and builds anyhow without its `std` feature. When another crate in the
 dependency graph enables that feature, the parts of anyhow that need `std`, such as backtrace

@@ -7,10 +7,10 @@ use core::cell::Cell;
 use core::fmt;
 
 use cgp::core::field::impls::UseField;
-use cgp::core::log::{LevelDebug, LoggerComponent, LoggerWithContextComponent};
-use cgp::core::log_extra::{
-    CommonLogFieldsGetterComponent, LogEvent, LogFields, LogFilterComponent, LogOption,
-    LogPrimitive, LogSite, LogValue, NoCommonLogFields,
+use cgp::core::log::{
+    CommonLogFieldsGetterComponent, LevelDebug, LogEvent, LogFields, LogFilterComponent, LogOption,
+    LogPrimitive, LogSite, LogValue, LoggerComponent, LoggerWithContextComponent,
+    NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_slog::{GlobalSlogLoggerGetterComponent, LogToSlog, SlogLoggerGetterComponent};

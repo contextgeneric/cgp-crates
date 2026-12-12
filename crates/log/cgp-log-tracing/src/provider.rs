@@ -1,8 +1,10 @@
 //! `LogToTracing`, the provider that a context wires for `CanFilterLog`, `CanLog`, and
 //! `CanLogWithContext`.
 
-use cgp::core::log::{Logger, LoggerComponent, LoggerWithContext, LoggerWithContextComponent};
-use cgp::core::log_extra::{HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite};
+use cgp::core::log::{
+    HasCommonLogFields, LogEvent, LogFilter, LogFilterComponent, LogSite, Logger, LoggerComponent,
+    LoggerWithContext, LoggerWithContextComponent,
+};
 use cgp::prelude::*;
 
 use crate::record::{enabled_metadata, record};

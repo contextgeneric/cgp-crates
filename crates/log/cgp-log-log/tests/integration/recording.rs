@@ -6,10 +6,9 @@
 use core::cell::Cell;
 use core::fmt;
 
-use cgp::core::log::{LoggerComponent, LoggerWithContextComponent};
-use cgp::core::log_extra::{
+use cgp::core::log::{
     CommonLogFieldsGetterComponent, LogFilterComponent, LogOption, LogPrimitive, LogValue,
-    NoCommonLogFields,
+    LoggerComponent, LoggerWithContextComponent, NoCommonLogFields,
 };
 use cgp::prelude::*;
 use cgp_log_log::LogToLog;

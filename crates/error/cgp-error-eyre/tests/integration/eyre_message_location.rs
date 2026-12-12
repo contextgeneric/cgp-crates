@@ -1,10 +1,14 @@
 //! A formatted message raised through `RaiseEyreError` records the line that called
 //! `raise_error`, as a standard error does: the message's conversion into a report is
-//! `#[track_caller]` too, so the location passes through it to eyre.
+//! `#[track_caller]` too, so the location passes through it to eyre. A raise with a context that
+//! `RaiseErrorWithoutContext` forwards to the same raiser records its caller's line as well.
 //!
 //! See cgp-knowledge-base/projects/error/cgp-error-eyre/testing.md.
 
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, RaiseErrorWithoutContext,
+};
 use cgp::prelude::*;
 use cgp_error_eyre::{Error, RaiseEyreError, UseEyreError};
 
@@ -14,6 +18,7 @@ delegate_components! {
     App {
         ErrorTypeProviderComponent: UseEyreError,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
     }
 }
 
@@ -32,15 +37,19 @@ fn here(line: u32) -> String {
     format!("{}:{line}", file!())
 }
 
-// Property: for both message types m, the report that `RaiseEyreError` builds from m records the
-//   line of the `raise_error` call.
+// Property: for a formatted message m, the report that `RaiseEyreError` builds from m records the
+//   line of the call that raised it, whether that call is `raise_error` or a
+//   `raise_error_with_context` that `RaiseErrorWithoutContext` forwards to `raise_error`.
 // Relies on: `#[track_caller]` on `CanRaiseError::raise_error`, which `eyre_location.rs` pins for
 //   standard errors.
 // Concern: the message's conversion is a function between the provider and eyre, so without
 //   `#[track_caller]` on `IntoEyreReport::into_eyre_report` the location would be a line in the
 //   backend crate.
-// Handled: `into_eyre_report` is `#[track_caller]` in its trait declaration, which every impl
-//   inherits, and `eyre::Report::msg` records `Location::caller()`.
+// Concern: `RaiseErrorWithoutContext` is a further function between the caller and the provider,
+//   so without `#[track_caller]` on `raise_error_with_context` the location would be a line in
+//   `cgp`.
+// Handled: `into_eyre_report` and `raise_error_with_context` are `#[track_caller]` in their trait
+//   declarations, which every impl inherits, and `eyre::Report::msg` records `Location::caller()`.
 #[test]
 fn test_eyre_message_location() {
     let line = line!() + 1;
@@ -48,8 +57,8 @@ fn test_eyre_message_location() {
     assert_eq!(location(&error), here(line), "FormattedArguments");
 
     let line = line!() + 1;
-    let error = App::raise_error(ArgumentsWithContext::new(&App, format_args!("bad input")));
-    assert_eq!(location(&error), here(line), "ArgumentsWithContext");
+    let error = App.raise_error_with_context(FormattedArguments::new(format_args!("bad input")));
+    assert_eq!(location(&error), here(line), "forwarded from the context");
 
     // Wrapping with a message keeps the location where the report was first built.
     let error = App::wrap_error(error, FormattedArguments::new(format_args!("while saving")));
