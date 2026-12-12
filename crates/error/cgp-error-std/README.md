@@ -16,7 +16,7 @@ are the types they build:
 
 | Item | Wire it to | What it does |
 |---|---|---|
-| `UseBoxedStdError` | `@cgp.core.error`, or each error component | the aggregate of the rows below: `UseBoxedStdErrorType` as the error type, `RaiseBoxedStdError` as the raiser and the wrapper, and the components with a context forwarded to them |
+| `UseBoxedStdError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, `RaiseBoxedStdError` as the raiser and the wrapper, and the components with a context forwarded to them |
 | `UseBoxedStdErrorType` | `ErrorTypeProviderComponent` | sets the context's `Error` to `cgp_error_std::Error` |
 | `RaiseBoxedStdError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | boxes a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display` detail in a `WrapError`; raises the formatted messages of `#[handle_error]` as a `StringError` holding their text, and wraps with their text |
 | `DebugBoxedStdError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises any `Debug` value as a `StringError` formatted with `{:?}`, and wraps a `Debug` detail in a `WrapError` |
@@ -26,8 +26,8 @@ are the types they build:
 | `WrapError` | — | a standard error holding a detail message and the error it wraps, returned as its `source` |
 
 A context in `DefaultNamespace` wires every error component to `UseBoxedStdError` in one entry. Its
-`#[handle_error]` functions then raise standard errors and formatted messages through
-`RaiseBoxedStdError`, with a receiver or without one:
+`#[handle_error]` functions then raise standard errors and formatted messages, and wrap them,
+through `RaiseBoxedStdError`, whether or not they take a receiver:
 
 ```rust
 use core::num::ParseIntError;
@@ -77,9 +77,9 @@ A context outside a namespace names `UseBoxedStdError` under each error componen
 A `String` is not a standard error, so raising one needs `DisplayBoxedStdError` or
 `DebugBoxedStdError`, and the debug form prints it with quotes. Routing it there takes
 `open ErrorRaiserComponent` and an entry for each source type, the formatted message included. Such
-a context names `UseBoxedStdError` only under the keys it does not route per type, so
-`UseBoxedStdError` still sets the error type and forwards the calls of a function with a receiver to
-the context's own raiser and wrapper:
+a context names `UseBoxedStdError` only under the keys it does not route per type.
+`UseBoxedStdError` then still sets the error type and forwards the calls of a function with a
+receiver to the context's own raiser and wrapper:
 
 ```rust
 use cgp::core::error::{
@@ -117,6 +117,6 @@ check_components! {
 
 A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
 `@cgp.core.error.ErrorRaiserComponent.String: DisplayBoxedStdError`, and leaves out
-`@cgp.core.error: UseBoxedStdError`, since that entry overlaps every path beneath it and fails with
-`E0119`.
+`@cgp.core.error: UseBoxedStdError`, since that entry overlaps every path that begins with it and
+fails with `E0119`.
 

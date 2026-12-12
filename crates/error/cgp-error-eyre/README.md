@@ -15,15 +15,15 @@ Each provider goes into the wiring under the components its row names:
 
 | Provider | Wire it to | What it does |
 |---|---|---|
-| `UseEyreError` | `@cgp.core.error`, or each error component | the aggregate of the rows below: `UseEyreErrorType` as the error type, `RaiseEyreError` as the raiser and the wrapper, and the components with a context forwarded to them |
+| `UseEyreError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseEyreErrorType` as the error type, `RaiseEyreError` as the raiser and the wrapper, and the components with a context forwarded to them |
 | `UseEyreErrorType` | `ErrorTypeProviderComponent` | sets the context's `Error` to `eyre::Report` |
 | `RaiseEyreError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display + Send + Sync + 'static` detail with `wrap_err`; raises and wraps the formatted messages of `#[handle_error]` as their text |
 | `DebugEyreError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Debug` value as a message formatted with `{:?}` |
 | `DisplayEyreError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Display` value as a message formatted with `{}` |
 
 A context in `DefaultNamespace` wires every error component to `UseEyreError` in one entry. Its
-`#[handle_error]` functions then raise standard errors and formatted messages through
-`RaiseEyreError`, with a receiver or without one:
+`#[handle_error]` functions then raise standard errors and formatted messages, and wrap them,
+through `RaiseEyreError`, whether or not they take a receiver:
 
 ```rust
 use core::num::ParseIntError;
@@ -69,8 +69,8 @@ A context outside a namespace names `UseEyreError` under each error component's 
 A `String` is not a standard error, so raising one needs `DisplayEyreError` or `DebugEyreError`, and
 the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
 entry for each source type, the formatted message included. Such a context names `UseEyreError` only
-under the keys it does not route per type, so `UseEyreError` still sets the error type and forwards
-the calls of a function with a receiver to the context's own raiser and wrapper:
+under the keys it does not route per type. `UseEyreError` then still sets the error type and
+forwards the calls of a function with a receiver to the context's own raiser and wrapper:
 
 ```rust
 use cgp::core::error::{
@@ -108,15 +108,15 @@ check_components! {
 
 A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
 `@cgp.core.error.ErrorRaiserComponent.String: DisplayEyreError`, and leaves out
-`@cgp.core.error: UseEyreError`, since that entry overlaps every path beneath it and fails with
-`E0119`.
+`@cgp.core.error: UseEyreError`, since that entry overlaps every path that begins with it and fails
+with `E0119`.
 
 The crate enables eyre's `auto-install` feature, so eyre's default report handler is installed the
 first time a report is built. To use another handler, such as `color-eyre`, install it with
 `eyre::set_hook` before the first error is raised, since once a report exists, `set_hook` returns an
-error. The crate also enables eyre's `track-caller` feature, and CGP's `raise_error` and
+error. The crate also enables eyre's `track-caller` feature. CGP's `raise_error` and
 `raise_error_with_context` are `#[track_caller]`, so a report's `Location:` names the line that
-raised the error, such as a magic method's line in a `#[handle_error]` function. eyre requires
+raised the error, such as the line of a magic method in a `#[handle_error]` function. eyre requires
 `std`, so this crate does too.
 
 The crate re-exports `eyre::Error`, eyre's alias for `Report`, as `cgp_error_eyre::Error`.

@@ -15,15 +15,15 @@ Each provider goes into the wiring under the components its row names:
 
 | Provider | Wire it to | What it does |
 |---|---|---|
-| `UseAnyhowError` | `@cgp.core.error`, or each error component | the aggregate of the rows below: `UseAnyhowErrorType` as the error type, `RaiseAnyhowError` as the raiser and the wrapper, and the components with a context forwarded to them |
+| `UseAnyhowError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseAnyhowErrorType` as the error type, `RaiseAnyhowError` as the raiser and the wrapper, and the components with a context forwarded to them |
 | `UseAnyhowErrorType` | `ErrorTypeProviderComponent` | sets the context's `Error` to `anyhow::Error` |
 | `RaiseAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display + Send + Sync + 'static` detail as anyhow context; raises and wraps the formatted messages of `#[handle_error]` as their text |
 | `DebugAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Debug` value as a message formatted with `{:?}` |
 | `DisplayAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Display` value as a message formatted with `{}` |
 
 A context in `DefaultNamespace` wires every error component to `UseAnyhowError` in one entry. Its
-`#[handle_error]` functions then raise standard errors and formatted messages through
-`RaiseAnyhowError`, with a receiver or without one:
+`#[handle_error]` functions then raise standard errors and formatted messages, and wrap them,
+through `RaiseAnyhowError`, whether or not they take a receiver:
 
 ```rust
 use core::num::ParseIntError;
@@ -69,7 +69,7 @@ A context outside a namespace names `UseAnyhowError` under each error component'
 A `String` is not a standard error, so raising one needs `DisplayAnyhowError` or `DebugAnyhowError`,
 and the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
 entry for each source type, the formatted message included. Such a context names `UseAnyhowError`
-only under the keys it does not route per type, so `UseAnyhowError` still sets the error type and
+only under the keys it does not route per type. `UseAnyhowError` then still sets the error type and
 forwards the calls of a function with a receiver to the context's own raiser and wrapper:
 
 ```rust
@@ -108,8 +108,8 @@ check_components! {
 
 A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
 `@cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError`, and leaves out
-`@cgp.core.error: UseAnyhowError`, since that entry overlaps every path beneath it and fails with
-`E0119`.
+`@cgp.core.error: UseAnyhowError`, since that entry overlaps every path that begins with it and
+fails with `E0119`.
 
 The crate itself is `no_std` and builds anyhow without its `std` feature. When another crate in the
 dependency graph enables that feature, the parts of anyhow that need `std`, such as backtrace

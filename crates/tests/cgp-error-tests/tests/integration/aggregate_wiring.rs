@@ -1,7 +1,7 @@
 //! Each backend's aggregate provider, `UseAnyhowError`, `UseEyreError`, and `UseBoxedStdError`,
 //! serves every error component under `@cgp.core.error`. A context in `DefaultNamespace` wires it
-//! with one path entry, and a context outside it names it under each bare key; both raise and wrap
-//! from `#[handle_error]` functions with and without a receiver.
+//! with one path entry, and a context outside the namespace names it under each bare key. Both
+//! contexts raise and wrap from `#[handle_error]` functions with and without a receiver.
 //!
 //! See cgp-knowledge-base/projects/error/guides/choosing-a-backend.md.
 
@@ -29,7 +29,7 @@ pub fn reject(&self, port: u16) -> Result<(), Error> {
     Err(raise_error!("port {port} is taken"))
 }
 
-/// The same as `save`, without a receiver, so through `CanRaiseError` and `CanWrapError`.
+/// `save` without a receiver, which raises and wraps through `CanRaiseError` and `CanWrapError`.
 #[cgp_fn]
 #[handle_error]
 pub fn save_without_context(port: u16) -> Result<(), Error> {
@@ -37,7 +37,7 @@ pub fn save_without_context(port: u16) -> Result<(), Error> {
         .raise_and_wrap_error::<io::Error>("while saving {port}")
 }
 
-/// The same as `reject`, without a receiver.
+/// `reject` without a receiver, which raises through `CanRaiseError`.
 #[cgp_fn]
 #[handle_error]
 pub fn reject_without_context(port: u16) -> Result<(), Error> {
@@ -49,7 +49,7 @@ macro_rules! aggregate_apps {
         pub mod $backend {
             use super::*;
 
-            /// Wires the aggregate by the one path entry the documents recommend.
+            /// Wires the aggregate by the one path entry that the READMEs recommend.
             pub struct NamespacedApp;
 
             delegate_components! {
