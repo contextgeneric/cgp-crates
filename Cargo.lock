@@ -57,7 +57,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "cgp"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
  "cgp-extra",
@@ -66,7 +66,7 @@ dependencies = [
 [[package]]
 name = "cgp-async-macro"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -76,7 +76,7 @@ dependencies = [
 [[package]]
 name = "cgp-base"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base-types",
  "cgp-component",
@@ -85,7 +85,7 @@ dependencies = [
 [[package]]
 name = "cgp-base-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base",
  "cgp-type",
@@ -94,17 +94,17 @@ dependencies = [
 [[package]]
 name = "cgp-base-types"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 
 [[package]]
 name = "cgp-component"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 
 [[package]]
 name = "cgp-core"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-async-macro",
  "cgp-base",
@@ -120,7 +120,7 @@ dependencies = [
 [[package]]
 name = "cgp-dispatch"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
  "cgp-handler",
@@ -130,7 +130,7 @@ dependencies = [
 [[package]]
 name = "cgp-error"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base-extra",
  "cgp-macro",
@@ -148,7 +148,7 @@ dependencies = [
 [[package]]
 name = "cgp-error-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
 ]
@@ -181,7 +181,7 @@ dependencies = [
 [[package]]
 name = "cgp-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
  "cgp-dispatch",
@@ -197,7 +197,7 @@ dependencies = [
 [[package]]
 name = "cgp-field"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base-types",
  "cgp-component",
@@ -207,7 +207,7 @@ dependencies = [
 [[package]]
 name = "cgp-field-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-field",
 ]
@@ -215,7 +215,7 @@ dependencies = [
 [[package]]
 name = "cgp-handler"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
 ]
@@ -223,7 +223,7 @@ dependencies = [
 [[package]]
 name = "cgp-log"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base-extra",
  "cgp-macro",
@@ -232,7 +232,7 @@ dependencies = [
 [[package]]
 name = "cgp-log-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base-extra",
  "cgp-log",
@@ -298,7 +298,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-macro-lib",
  "syn 2.0.119",
@@ -307,7 +307,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro-core"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "itertools",
  "proc-macro2",
@@ -318,7 +318,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro-extra"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-macro-extra-lib",
  "syn 2.0.119",
@@ -327,7 +327,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro-extra-core"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-macro-core",
  "proc-macro2",
@@ -338,7 +338,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro-extra-lib"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-macro-core",
  "cgp-macro-extra-core",
@@ -350,7 +350,7 @@ dependencies = [
 [[package]]
 name = "cgp-macro-lib"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-macro-core",
  "itertools",
@@ -362,7 +362,7 @@ dependencies = [
 [[package]]
 name = "cgp-monad"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
  "cgp-handler",
@@ -371,7 +371,7 @@ dependencies = [
 [[package]]
 name = "cgp-run"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
 ]
@@ -379,7 +379,7 @@ dependencies = [
 [[package]]
 name = "cgp-runtime"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-core",
 ]
@@ -387,7 +387,7 @@ dependencies = [
 [[package]]
 name = "cgp-type"
 version = "0.8.0"
-source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#086f857b2895db86fbf0f80fdf2513a504426a9f"
+source = "git+https://github.com/contextgeneric/cgp?branch=v0.9.0#6f6709ef67551d46c93eb5aa90861440d7174922"
 dependencies = [
  "cgp-base",
  "cgp-component",
