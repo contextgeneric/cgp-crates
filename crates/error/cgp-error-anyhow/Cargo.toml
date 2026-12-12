@@ -1,0 +1,17 @@
+[package]
+name         = "cgp-error-anyhow"
+version      = "0.8.0"
+readme       = "./README.md"
+edition      = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+rust-version = { workspace = true }
+homepage     = { workspace = true }
+keywords     = { workspace = true }
+categories   = [ "rust-patterns", "no-std" ]
+description  = "CGP error providers that make anyhow::Error a context's abstract error type."
+
+[dependencies]
+cgp         = { workspace = true }
+anyhow      = { workspace = true }

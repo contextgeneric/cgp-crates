@@ -10,6 +10,10 @@ for the libraries it uses, and the `cgp` crate stays free of their dependencies.
 
 The crates are grouped by family, each in a directory of its own under `crates/`:
 
+- **Error backends** in `crates/error/`: `cgp-error-anyhow` makes
+  [`anyhow::Error`](https://docs.rs/anyhow) a context's error type, `cgp-error-eyre` does the same for
+  [`eyre::Report`](https://docs.rs/eyre), and `cgp-error-std` for a boxed `core::error::Error`. Each
+  crate also supplies the providers that raise errors into its type and add detail to them.
 - **Logging backends** in `crates/log/`: `cgp-log-tracing` sends a context's log calls to
   [`tracing`](https://docs.rs/tracing), `cgp-log-log` to [`log`](https://docs.rs/log), and
   `cgp-log-slog` to [`slog`](https://docs.rs/slog).
@@ -17,10 +21,12 @@ The crates are grouped by family, each in a directory of its own under `crates/`
 End-to-end tests, which run a crate under its library's real implementations, sit in unpublished
 crates under `crates/tests/`: `cgp-log-tracing-tests` runs the `tracing` backend under
 `tracing-subscriber`'s `EnvFilter` and `fmt`, `cgp-log-log-tests` runs the `log` backend under
-`env_logger`, and `cgp-log-slog-tests` runs the `slog` backend under `slog-term`.
+`env_logger`, and `cgp-log-slog-tests` runs the `slog` backend under `slog-term`. Each error
+backend keeps its own tests in its crate, and the tests that run all three side by side sit in
+`cgp-error-tests`.
 
-The crates are in development against `cgp`'s `v0.9.0` branch, and they will be published after
-`cgp` 0.9.0 is released.
+The crates are in development against `cgp`'s `v0.9.0` branch, and their next versions will be
+published after `cgp` 0.9.0 is released.
 
 ## Development
 
@@ -31,7 +37,7 @@ The repository is one Cargo workspace, and its checks are the commands that
 cargo +nightly-2026-11-16 fmt --all -- --check
 cargo clippy --workspace --all-features --all-targets -- -D warnings
 cargo test --workspace --all-features
-for crate in cgp-log-tracing cgp-log-log cgp-log-slog; do
+for crate in cgp-error-anyhow cgp-error-eyre cgp-error-std cgp-log-tracing cgp-log-log cgp-log-slog; do
   cargo check -p "$crate" --all-targets --all-features
 done
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --all-features

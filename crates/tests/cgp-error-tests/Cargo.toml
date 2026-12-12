@@ -1,0 +1,16 @@
+[package]
+name         = "cgp-error-tests"
+version      = "0.0.0"
+publish      = false
+edition      = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+authors      = { workspace = true }
+rust-version = { workspace = true }
+description  = "Tests that run the three error backends side by side."
+
+[dev-dependencies]
+cgp                 = { workspace = true }
+cgp-error-anyhow    = { workspace = true }
+cgp-error-eyre      = { workspace = true }
+cgp-error-std       = { workspace = true }

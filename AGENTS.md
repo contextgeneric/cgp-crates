@@ -36,11 +36,12 @@ Read what a task touches in the skill, the knowledge base, and `cgp` before chan
 
 The repository is one Cargo workspace, with a directory per family of crates:
 
-- Put each crate in its family's directory under `crates/`, such as `crates/log/` for the logging
-  backends.
+- Put each crate in its family's directory under `crates/`, such as `crates/error/` for the error
+  backends and `crates/log/` for the logging backends.
 - Put an end-to-end test crate, which runs a crate against its library's real implementations, under
   `crates/tests/`, so a published crate does not take those implementations even as a
-  dev-dependency.
+  dev-dependency; tests that run several crates of a family together go there too, as
+  `cgp-error-tests` does.
 - Mark a test-only crate `publish = false`.
 
 ## Code rules

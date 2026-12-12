@@ -69,7 +69,7 @@ jobs:
       # a feature its tests need, such as `cgp`'s `alloc`.
       - name: Check each backend in a build of its own
         run: |
-          for crate in cgp-log-tracing cgp-log-log cgp-log-slog; do
+          for crate in cgp-error-anyhow cgp-error-eyre cgp-error-std cgp-log-tracing cgp-log-log cgp-log-slog; do
             cargo check -p "$crate" --all-targets --all-features
           done
 
