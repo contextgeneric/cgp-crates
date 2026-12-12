@@ -40,8 +40,9 @@ The repository is one Cargo workspace, with a directory per family of crates:
   backends and `crates/log/` for the logging backends.
 - Put an end-to-end test crate, which runs a crate against its library's real implementations, under
   `crates/tests/`, so a published crate does not take those implementations even as a
-  dev-dependency; tests that run several crates of a family together go there too, as
-  `cgp-error-tests` does.
+  dev-dependency.
+- Put tests that run several crates of a family together in an unpublished crate under
+  `crates/tests/` too, as `cgp-error-tests` does.
 - Mark a test-only crate `publish = false`.
 
 ## Code rules
