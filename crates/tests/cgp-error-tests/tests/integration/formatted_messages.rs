@@ -55,15 +55,16 @@ backend_app!(
 );
 
 // Property: for every backend B in {anyhow, eyre, std} and every formatted message m, raising m
-//   through B's standard-error provider gives a new error holding only m's text: its `{}` is m's text, an anyhow or eyre error has a one-link chain, and a std error is a
-//   `StringError` whose message is m's text. Wrapping an error with m makes m's text its `{}` and
-//   the first link of its `{:#}`, with the wrapped error's messages after it.
+//   through B's standard-error provider gives a new error holding only m's text: its `{}` is m's
+//   text, an anyhow or eyre error has a one-link chain, and a std error is a `StringError` whose
+//   message is m's text. Wrapping an error with m makes m's text its `{}` and the first link of
+//   its `{:#}`, with the wrapped error's messages after it.
 // Relies on: the backends' results for standard errors and `Display` details, which
 //   `anyhow_raise_and_wrap.rs`, `eyre_raise_and_wrap.rs`, `std_raise_and_wrap.rs`, and
 //   `display_details.rs` pin.
 // Reaches: `FormattedArguments` implements neither `Error` nor `Display`, so it reaches the
-//   providers' `IsUnimplemented` conversions, and the `io::Error` and `&'static str` the `IsImplemented` ones
-//   through the same wiring line.
+//   providers' `IsUnimplemented` conversions, and the `io::Error` and `&'static str` reach the
+//   `IsImplemented` ones through the same wiring line.
 #[test]
 fn test_backends_raise_and_wrap_formatted_messages() {
     let port = 8080;

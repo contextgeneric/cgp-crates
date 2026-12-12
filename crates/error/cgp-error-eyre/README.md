@@ -79,8 +79,9 @@ context's own raiser and wrapper.
 The crate enables eyre's `auto-install` feature, so eyre's default report handler is installed the
 first time a report is built. To use another handler, such as `color-eyre`, install it with
 `eyre::set_hook` before the first error is raised, since once a report exists, `set_hook` returns an
-error. The crate also enables eyre's `track-caller` feature, and CGP's `raise_error` is
-`#[track_caller]`, so a report's `Location:` names the line that called `raise_error`. eyre requires
+error. The crate also enables eyre's `track-caller` feature, and CGP's `raise_error` and
+`raise_error_with_context` are `#[track_caller]`, so a report's `Location:` names the line that
+raised the error, such as a magic method's line in a `#[handle_error]` function. eyre requires
 `std`, so this crate does too.
 
 The crate re-exports `eyre::Error`, eyre's alias for `Report`, as `cgp_error_eyre::Error`.
