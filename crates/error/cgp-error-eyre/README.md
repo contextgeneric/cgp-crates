@@ -68,13 +68,48 @@ A context outside a namespace names `UseEyreError` under each error component's 
 
 A `String` is not a standard error, so raising one needs `DisplayEyreError` or `DebugEyreError`, and
 the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
-entry for each source type. Such a context wires the components one by one instead of through
-`UseEyreError`, whose `@cgp.core.error` entry would overlap the entries for each type. Its formatted
-message then needs an entry of its own,
-`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseEyreError`. A function with a receiver also
-needs `ErrorRaiserWithContextComponent: RaiseErrorWithoutContext` and
-`ErrorWrapperWithContextComponent: WrapErrorWithoutContext`, which forward its calls to the
-context's own raiser and wrapper.
+entry for each source type, the formatted message included. Such a context names `UseEyreError` only
+under the keys it does not route per type, so `UseEyreError` still sets the error type and forwards
+the calls of a function with a receiver to the context's own raiser and wrapper:
+
+```rust
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent,
+};
+use cgp::prelude::*;
+use cgp_error_eyre::{DisplayEyreError, RaiseEyreError, UseEyreError};
+
+pub struct App;
+
+delegate_components! {
+    App {
+        open ErrorRaiserComponent;
+
+        [
+            ErrorTypeProviderComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseEyreError,
+        @ErrorRaiserComponent.std::io::Error: RaiseEyreError,
+        @ErrorRaiserComponent.String: DisplayEyreError,
+        @ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseEyreError,
+        ErrorWrapperComponent: RaiseEyreError,
+    }
+}
+
+check_components! {
+    App {
+        ErrorRaiserWithContextComponent: [std::io::Error, String, FormattedArguments<'static>],
+        ErrorWrapperWithContextComponent: FormattedArguments<'static>,
+    }
+}
+```
+
+A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
+`@cgp.core.error.ErrorRaiserComponent.String: DisplayEyreError`, and leaves out
+`@cgp.core.error: UseEyreError`, since that entry overlaps every path beneath it and fails with
+`E0119`.
 
 The crate enables eyre's `auto-install` feature, so eyre's default report handler is installed the
 first time a report is built. To use another handler, such as `color-eyre`, install it with

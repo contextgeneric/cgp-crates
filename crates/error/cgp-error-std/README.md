@@ -76,11 +76,47 @@ A context outside a namespace names `UseBoxedStdError` under each error componen
 
 A `String` is not a standard error, so raising one needs `DisplayBoxedStdError` or
 `DebugBoxedStdError`, and the debug form prints it with quotes. Routing it there takes
-`open ErrorRaiserComponent` and an entry for each source type. Such a context wires the components
-one by one instead of through `UseBoxedStdError`, whose `@cgp.core.error` entry would overlap the
-entries for each type. Its formatted message then needs an entry of its own,
-`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseBoxedStdError`. A function with a receiver
-also needs `ErrorRaiserWithContextComponent: RaiseErrorWithoutContext` and
-`ErrorWrapperWithContextComponent: WrapErrorWithoutContext`, which forward its calls to the
-context's own raiser and wrapper.
+`open ErrorRaiserComponent` and an entry for each source type, the formatted message included. Such
+a context names `UseBoxedStdError` only under the keys it does not route per type, so
+`UseBoxedStdError` still sets the error type and forwards the calls of a function with a receiver to
+the context's own raiser and wrapper:
+
+```rust
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent,
+};
+use cgp::prelude::*;
+use cgp_error_std::{DisplayBoxedStdError, RaiseBoxedStdError, UseBoxedStdError};
+
+pub struct App;
+
+delegate_components! {
+    App {
+        open ErrorRaiserComponent;
+
+        [
+            ErrorTypeProviderComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseBoxedStdError,
+        @ErrorRaiserComponent.std::io::Error: RaiseBoxedStdError,
+        @ErrorRaiserComponent.String: DisplayBoxedStdError,
+        @ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseBoxedStdError,
+        ErrorWrapperComponent: RaiseBoxedStdError,
+    }
+}
+
+check_components! {
+    App {
+        ErrorRaiserWithContextComponent: [std::io::Error, String, FormattedArguments<'static>],
+        ErrorWrapperWithContextComponent: FormattedArguments<'static>,
+    }
+}
+```
+
+A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
+`@cgp.core.error.ErrorRaiserComponent.String: DisplayBoxedStdError`, and leaves out
+`@cgp.core.error: UseBoxedStdError`, since that entry overlaps every path beneath it and fails with
+`E0119`.
 

@@ -68,13 +68,48 @@ A context outside a namespace names `UseAnyhowError` under each error component'
 
 A `String` is not a standard error, so raising one needs `DisplayAnyhowError` or `DebugAnyhowError`,
 and the debug form prints it with quotes. Routing it there takes `open ErrorRaiserComponent` and an
-entry for each source type. Such a context wires the components one by one instead of through
-`UseAnyhowError`, whose `@cgp.core.error` entry would overlap the entries for each type. Its
-formatted message then needs an entry of its own,
-`@ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError`. A function with a receiver
-also needs `ErrorRaiserWithContextComponent: RaiseErrorWithoutContext` and
-`ErrorWrapperWithContextComponent: WrapErrorWithoutContext`, which forward its calls to the
-context's own raiser and wrapper.
+entry for each source type, the formatted message included. Such a context names `UseAnyhowError`
+only under the keys it does not route per type, so `UseAnyhowError` still sets the error type and
+forwards the calls of a function with a receiver to the context's own raiser and wrapper:
+
+```rust
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent,
+};
+use cgp::prelude::*;
+use cgp_error_anyhow::{DisplayAnyhowError, RaiseAnyhowError, UseAnyhowError};
+
+pub struct App;
+
+delegate_components! {
+    App {
+        open ErrorRaiserComponent;
+
+        [
+            ErrorTypeProviderComponent,
+            ErrorRaiserWithContextComponent,
+            ErrorWrapperWithContextComponent,
+        ]: UseAnyhowError,
+        @ErrorRaiserComponent.std::io::Error: RaiseAnyhowError,
+        @ErrorRaiserComponent.String: DisplayAnyhowError,
+        @ErrorRaiserComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
+        ErrorWrapperComponent: RaiseAnyhowError,
+    }
+}
+
+check_components! {
+    App {
+        ErrorRaiserWithContextComponent: [std::io::Error, String, FormattedArguments<'static>],
+        ErrorWrapperWithContextComponent: FormattedArguments<'static>,
+    }
+}
+```
+
+A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
+`@cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError`, and leaves out
+`@cgp.core.error: UseAnyhowError`, since that entry overlaps every path beneath it and fails with
+`E0119`.
 
 The crate itself is `no_std` and builds anyhow without its `std` feature. When another crate in the
 dependency graph enables that feature, the parts of anyhow that need `std`, such as backtrace
