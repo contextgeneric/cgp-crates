@@ -9,6 +9,6 @@ mod types;
 
 pub use impls::{
     DebugBoxedStdError, DisplayBoxedStdError, IntoBoxedContext, IntoBoxedError, RaiseBoxedStdError,
-    UseBoxedStdError,
+    UseBoxedStdError, UseBoxedStdErrorType,
 };
 pub use types::{Error, StringError, WrapError};

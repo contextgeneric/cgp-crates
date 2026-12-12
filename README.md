@@ -13,7 +13,8 @@ The crates are grouped by family, each in a directory of its own under `crates/`
 - **Error backends** in `crates/error/`: `cgp-error-anyhow` makes
   [`anyhow::Error`](https://docs.rs/anyhow) a context's error type, `cgp-error-eyre` does the same for
   [`eyre::Report`](https://docs.rs/eyre), and `cgp-error-std` for a boxed `core::error::Error`. Each
-  crate also supplies the providers that raise errors into its type and add detail to them.
+  crate also supplies the providers that raise errors into its type and add detail to them, and an
+  aggregate provider that wires all of them to a context's error components in one entry.
 - **Logging backends** in `crates/log/`: `cgp-log-tracing` sends a context's log calls to
   [`tracing`](https://docs.rs/tracing), `cgp-log-log` to [`log`](https://docs.rs/log), and
   `cgp-log-slog` to [`slog`](https://docs.rs/slog).

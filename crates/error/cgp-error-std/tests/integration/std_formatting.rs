@@ -5,7 +5,7 @@
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_std::{DebugBoxedStdError, DisplayBoxedStdError, StringError, UseBoxedStdError};
+use cgp_error_std::{DebugBoxedStdError, DisplayBoxedStdError, StringError, UseBoxedStdErrorType};
 
 #[derive(Debug)]
 pub struct Rejected {
@@ -18,7 +18,7 @@ delegate_components! {
     App {
         open { ErrorRaiserComponent, ErrorWrapperComponent };
 
-        ErrorTypeProviderComponent: UseBoxedStdError,
+        ErrorTypeProviderComponent: UseBoxedStdErrorType,
         @ErrorRaiserComponent.Rejected: DebugBoxedStdError,
         @ErrorRaiserComponent.String: DisplayBoxedStdError,
         @ErrorWrapperComponent.String: DisplayBoxedStdError,

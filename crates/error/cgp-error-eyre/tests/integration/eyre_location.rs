@@ -11,7 +11,7 @@ use std::io;
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::extra::error::RaiseFrom;
 use cgp::prelude::*;
-use cgp_error_eyre::{DebugEyreError, DisplayEyreError, Error, RaiseEyreError, UseEyreError};
+use cgp_error_eyre::{DebugEyreError, DisplayEyreError, Error, RaiseEyreError, UseEyreErrorType};
 
 #[derive(Debug)]
 pub struct Rejected;
@@ -20,7 +20,7 @@ pub struct PlainApp;
 
 delegate_components! {
     PlainApp {
-        ErrorTypeProviderComponent: UseEyreError,
+        ErrorTypeProviderComponent: UseEyreErrorType,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
     }
 }
@@ -31,7 +31,7 @@ delegate_components! {
     OpenApp {
         open ErrorRaiserComponent;
 
-        ErrorTypeProviderComponent: UseEyreError,
+        ErrorTypeProviderComponent: UseEyreErrorType,
         @ErrorRaiserComponent.io::Error: RaiseEyreError,
         @ErrorRaiserComponent.String: DisplayEyreError,
         @ErrorRaiserComponent.Rejected: DebugEyreError,
@@ -44,7 +44,7 @@ delegate_components! {
     NamespaceApp {
         namespace DefaultNamespace;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseEyreError,
+        @cgp.core.error.ErrorTypeProviderComponent: UseEyreErrorType,
         @cgp.core.error.ErrorRaiserComponent.io::Error: RaiseEyreError,
     }
 }

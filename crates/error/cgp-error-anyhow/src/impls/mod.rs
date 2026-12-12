@@ -6,4 +6,4 @@ mod use_anyhow_error;
 pub use debug_error::DebugAnyhowError;
 pub use display_error::DisplayAnyhowError;
 pub use raise_anyhow_error::{IntoAnyhowContext, IntoAnyhowError, RaiseAnyhowError};
-pub use use_anyhow_error::UseAnyhowError;
+pub use use_anyhow_error::{UseAnyhowError, UseAnyhowErrorType};

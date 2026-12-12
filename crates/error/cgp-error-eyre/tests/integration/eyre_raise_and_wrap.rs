@@ -8,13 +8,13 @@ use std::io;
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_eyre::{Error, RaiseEyreError, UseEyreError};
+use cgp_error_eyre::{Error, RaiseEyreError, UseEyreErrorType};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseEyreError,
+        ErrorTypeProviderComponent: UseEyreErrorType,
         ErrorRaiserComponent: RaiseEyreError,
         ErrorWrapperComponent: RaiseEyreError,
     }

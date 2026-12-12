@@ -1,4 +1,4 @@
-//! The generic `UseType<anyhow::Error>` and `RaiseFrom` do the same job as `UseAnyhowError` and
+//! The generic `UseType<anyhow::Error>` and `RaiseFrom` do the same job as `UseAnyhowErrorType` and
 //! `RaiseAnyhowError`'s raiser, since both convert through `From`. What a backend adds over the
 //! generic providers is its wrappers and its formatting raisers. `RaiseFrom` also re-raises a value
 //! that is already the context's error, through the reflexive `From<T> for T`, which the backend's

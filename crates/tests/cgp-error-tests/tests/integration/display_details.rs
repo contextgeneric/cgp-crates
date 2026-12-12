@@ -41,17 +41,17 @@ macro_rules! backend_app {
 
 backend_app!(
     AnyhowApp,
-    cgp_error_anyhow::UseAnyhowError,
+    cgp_error_anyhow::UseAnyhowErrorType,
     cgp_error_anyhow::RaiseAnyhowError
 );
 backend_app!(
     EyreApp,
-    cgp_error_eyre::UseEyreError,
+    cgp_error_eyre::UseEyreErrorType,
     cgp_error_eyre::RaiseEyreError
 );
 backend_app!(
     StdApp,
-    cgp_error_std::UseBoxedStdError,
+    cgp_error_std::UseBoxedStdErrorType,
     cgp_error_std::RaiseBoxedStdError
 );
 

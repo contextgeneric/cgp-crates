@@ -10,13 +10,13 @@ use cgp::core::error::{
     ErrorWrapperComponent, RaiseErrorWithoutContext,
 };
 use cgp::prelude::*;
-use cgp_error_eyre::{Error, RaiseEyreError, UseEyreError};
+use cgp_error_eyre::{Error, RaiseEyreError, UseEyreErrorType};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseEyreError,
+        ErrorTypeProviderComponent: UseEyreErrorType,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseEyreError,
         ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
     }

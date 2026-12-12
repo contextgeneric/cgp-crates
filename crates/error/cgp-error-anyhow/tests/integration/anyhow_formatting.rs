@@ -6,7 +6,7 @@
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_anyhow::{DebugAnyhowError, DisplayAnyhowError, UseAnyhowError};
+use cgp_error_anyhow::{DebugAnyhowError, DisplayAnyhowError, UseAnyhowErrorType};
 
 #[derive(Debug)]
 pub struct Rejected {
@@ -19,7 +19,7 @@ delegate_components! {
     App {
         open { ErrorRaiserComponent, ErrorWrapperComponent };
 
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         @ErrorRaiserComponent.Rejected: DebugAnyhowError,
         @ErrorRaiserComponent.String: DisplayAnyhowError,
         @ErrorRaiserComponent.&'static str: DebugAnyhowError,

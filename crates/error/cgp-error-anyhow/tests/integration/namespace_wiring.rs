@@ -7,7 +7,7 @@ use std::io;
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_anyhow::{DisplayAnyhowError, RaiseAnyhowError, UseAnyhowError};
+use cgp_error_anyhow::{DisplayAnyhowError, RaiseAnyhowError, UseAnyhowErrorType};
 
 pub struct App;
 
@@ -15,7 +15,7 @@ delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowError,
+        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
         @cgp.core.error.ErrorRaiserComponent.io::Error: RaiseAnyhowError,
         @cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError,
         @cgp.core.error.ErrorWrapperComponent.&'static str: RaiseAnyhowError,

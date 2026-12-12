@@ -8,13 +8,13 @@ use std::io;
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_anyhow::{Error, RaiseAnyhowError, UseAnyhowError};
+use cgp_error_anyhow::{Error, RaiseAnyhowError, UseAnyhowErrorType};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         ErrorRaiserComponent: RaiseAnyhowError,
         ErrorWrapperComponent: RaiseAnyhowError,
     }

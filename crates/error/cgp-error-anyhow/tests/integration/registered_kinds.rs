@@ -12,7 +12,7 @@ use cgp::core::base::types::IsUnimplemented;
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
 use cgp_error_anyhow::{
-    Error, IntoAnyhowContext, IntoAnyhowError, RaiseAnyhowError, UseAnyhowError,
+    Error, IntoAnyhowContext, IntoAnyhowError, RaiseAnyhowError, UseAnyhowErrorType,
 };
 
 /// A status code that implements neither `Error` nor `Display`.
@@ -42,7 +42,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseAnyhowError,
+        ErrorTypeProviderComponent: UseAnyhowErrorType,
         [ErrorRaiserComponent, ErrorWrapperComponent]: RaiseAnyhowError,
     }
 }

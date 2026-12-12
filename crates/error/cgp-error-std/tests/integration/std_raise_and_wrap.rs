@@ -7,13 +7,13 @@ use std::io;
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_std::{Error, RaiseBoxedStdError, UseBoxedStdError, WrapError};
+use cgp_error_std::{Error, RaiseBoxedStdError, UseBoxedStdErrorType, WrapError};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseBoxedStdError,
+        ErrorTypeProviderComponent: UseBoxedStdErrorType,
         ErrorRaiserComponent: RaiseBoxedStdError,
         ErrorWrapperComponent: RaiseBoxedStdError,
     }

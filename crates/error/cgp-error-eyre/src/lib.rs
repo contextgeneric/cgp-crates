@@ -7,5 +7,6 @@ mod impls;
 
 pub use eyre::Error;
 pub use impls::{
-    DebugEyreError, DisplayEyreError, IntoEyreContext, IntoEyreReport, RaiseEyreError, UseEyreError,
+    DebugEyreError, DisplayEyreError, IntoEyreContext, IntoEyreReport, RaiseEyreError,
+    UseEyreError, UseEyreErrorType,
 };

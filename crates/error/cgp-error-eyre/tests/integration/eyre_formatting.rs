@@ -5,7 +5,7 @@
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
 use cgp::prelude::*;
-use cgp_error_eyre::{DebugEyreError, DisplayEyreError, UseEyreError};
+use cgp_error_eyre::{DebugEyreError, DisplayEyreError, UseEyreErrorType};
 
 #[derive(Debug)]
 pub struct Rejected {
@@ -18,7 +18,7 @@ delegate_components! {
     App {
         open { ErrorRaiserComponent, ErrorWrapperComponent };
 
-        ErrorTypeProviderComponent: UseEyreError,
+        ErrorTypeProviderComponent: UseEyreErrorType,
         @ErrorRaiserComponent.Rejected: DebugEyreError,
         @ErrorRaiserComponent.String: DisplayEyreError,
         @ErrorWrapperComponent.String: DisplayEyreError,
