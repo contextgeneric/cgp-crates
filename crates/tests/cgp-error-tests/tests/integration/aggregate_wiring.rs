@@ -146,8 +146,8 @@ where
 //   backend's own tests pin, and the forwarding of `RaiseErrorWithoutContext` and
 //   `WrapErrorWithoutContext`, which `cgp`'s `error_handling/without_context.rs` pins.
 // Reaches: the functions with a receiver call `CanRaiseErrorWithContext` and
-//   `CanWrapErrorWithContext`, which only the aggregate's two forwarding entries serve, and the
-//   functions without one call the plain traits, which its raiser entry serves.
+//   `CanWrapErrorWithContext`, which the aggregate's raiser serves only through its own two
+//   forwarding entries, and the functions without one call the plain traits, which it implements.
 #[test]
 fn test_aggregates_serve_every_error_component() {
     check_aggregate(&anyhow::NamespacedApp, "anyhow, namespace path");

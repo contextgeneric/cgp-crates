@@ -4,7 +4,11 @@ use core::fmt::Display;
 
 use cgp::core::base::traits::{DisplayImplKind, ErrorImplKind};
 use cgp::core::base::types::{IsImplemented, IsUnimplemented};
-use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent, ErrorWrapper, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiser, ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorWrapper,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 
 /// Raises a standard error into [`eyre::Report`] without formatting it, so the source stays
@@ -15,6 +19,9 @@ use cgp::prelude::*;
 /// error holding its text, and wraps with its text. The raiser picks the conversion through
 /// [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so one wiring line serves both
 /// kinds of source.
+///
+/// It also serves the components with a context, by handing the call to the context's own raiser
+/// and wrapper through [`RaiseErrorWithoutContext`] and [`WrapErrorWithoutContext`].
 pub struct RaiseEyreError;
 
 /// Converts a source error of the kind `Kind` into an [`eyre::Report`], for [`RaiseEyreError`].
@@ -86,5 +93,12 @@ where
 {
     fn wrap_error(error: Error, detail: Detail) -> Error {
         detail.into_eyre_context(error)
+    }
+}
+
+delegate_components! {
+    RaiseEyreError {
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }

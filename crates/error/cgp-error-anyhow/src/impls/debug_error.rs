@@ -2,11 +2,18 @@ use alloc::format;
 use core::fmt::Debug;
 
 use anyhow::anyhow;
-use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent, ErrorWrapper, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiser, ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorWrapper,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 
 /// Raises any `Debug` value into [`anyhow::Error`] as a message formatted with `{:?}`, and wraps a
 /// `Debug` detail the same way. The original value is not kept.
+///
+/// It also serves the components with a context, by handing the call to the context's own raiser
+/// and wrapper through [`RaiseErrorWithoutContext`] and [`WrapErrorWithoutContext`].
 pub struct DebugAnyhowError;
 
 #[cgp_impl(DebugAnyhowError)]
@@ -28,5 +35,12 @@ where
 {
     fn wrap_error(error: Error, detail: Detail) -> Error {
         error.context(format!("{detail:?}"))
+    }
+}
+
+delegate_components! {
+    DebugAnyhowError {
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }

@@ -15,11 +15,17 @@ Each provider goes into the wiring under the components its row names:
 
 | Provider | Wire it to | What it does |
 |---|---|---|
-| `UseAnyhowError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseAnyhowErrorType` as the error type, `RaiseAnyhowError` as the raiser and the wrapper, and the components with a context forwarded to them |
+| `UseAnyhowError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseAnyhowErrorType` as the error type, and `RaiseAnyhowError` as the raiser and the wrapper |
 | `UseAnyhowErrorType` | `ErrorTypeProviderComponent` | sets the context's `Error` to `anyhow::Error` |
-| `RaiseAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display + Send + Sync + 'static` detail as anyhow context; raises and wraps the formatted messages of `#[handle_error]` as their text |
-| `DebugAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Debug` value as a message formatted with `{:?}` |
-| `DisplayAnyhowError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises or wraps any `Display` value as a message formatted with `{}` |
+| `RaiseAnyhowError` | the raiser and wrapper keys, with a context and without one | raises a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display + Send + Sync + 'static` detail as anyhow context; raises and wraps the formatted messages of `#[handle_error]` as their text |
+| `DebugAnyhowError` | the raiser and wrapper keys, with a context and without one | raises or wraps any `Debug` value as a message formatted with `{:?}` |
+| `DisplayAnyhowError` | the raiser and wrapper keys, with a context and without one | raises or wraps any `Display` value as a message formatted with `{}` |
+
+The raisers and wrappers go under `ErrorRaiserComponent` and `ErrorWrapperComponent`, and under
+`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`, which a `#[handle_error]`
+function with a receiver calls. Under the two keys with a context, a provider hands the call to the
+raiser or wrapper that the context wires under the plain key. The plain keys therefore need their
+providers too, and those decide how the error is built.
 
 A context in `DefaultNamespace` wires every error component to `UseAnyhowError` in one entry. Its
 `#[handle_error]` functions then raise standard errors and formatted messages, and wrap them,

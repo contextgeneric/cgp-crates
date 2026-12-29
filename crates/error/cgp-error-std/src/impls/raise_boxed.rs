@@ -5,7 +5,11 @@ use core::fmt::Display;
 
 use cgp::core::base::traits::{DisplayImplKind, ErrorImplKind};
 use cgp::core::base::types::{IsImplemented, IsUnimplemented};
-use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent, ErrorWrapper, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiser, ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorWrapper,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 
 use crate::{Error, StringError, WrapError};
@@ -17,6 +21,9 @@ use crate::{Error, StringError, WrapError};
 /// [`StringError`] holding its text, and wraps with its text in a [`WrapError`]. The raiser picks
 /// the conversion through [`ErrorImplKind`] and the wrapper through [`DisplayImplKind`], so one
 /// wiring line serves both kinds of source.
+///
+/// It also serves the components with a context, by handing the call to the context's own raiser
+/// and wrapper through [`RaiseErrorWithoutContext`] and [`WrapErrorWithoutContext`].
 pub struct RaiseBoxedStdError;
 
 /// Converts a source error of the kind `Kind` into a boxed standard [`Error`], for
@@ -92,5 +99,12 @@ where
             detail: detail.into_boxed_context(),
             source: error,
         })
+    }
+}
+
+delegate_components! {
+    RaiseBoxedStdError {
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }

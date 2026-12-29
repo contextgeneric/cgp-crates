@@ -2,13 +2,20 @@ use alloc::boxed::Box;
 use alloc::string::ToString;
 use core::fmt::Display;
 
-use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent, ErrorWrapper, ErrorWrapperComponent};
+use cgp::core::error::{
+    ErrorRaiser, ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorWrapper,
+    ErrorWrapperComponent, ErrorWrapperWithContextComponent, RaiseErrorWithoutContext,
+    WrapErrorWithoutContext,
+};
 use cgp::prelude::*;
 
 use crate::{StringError, WrapError};
 
 /// Raises any `Display` value as a [`StringError`] formatted with `{}`, and wraps a `Display`
 /// detail in a [`WrapError`] the same way. The original value is not kept.
+///
+/// It also serves the components with a context, by handing the call to the context's own raiser
+/// and wrapper through [`RaiseErrorWithoutContext`] and [`WrapErrorWithoutContext`].
 pub struct DisplayBoxedStdError;
 
 #[cgp_impl(DisplayBoxedStdError)]
@@ -33,5 +40,12 @@ where
             detail: detail.to_string(),
             source: error,
         })
+    }
+}
+
+delegate_components! {
+    DisplayBoxedStdError {
+        ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
     }
 }

@@ -16,14 +16,20 @@ are the types they build:
 
 | Item | Wire it to | What it does |
 |---|---|---|
-| `UseBoxedStdError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, `RaiseBoxedStdError` as the raiser and the wrapper, and the components with a context forwarded to them |
+| `UseBoxedStdError` | `@cgp.core.error`, or each error component | the aggregate of the next two rows: `UseBoxedStdErrorType` as the error type, and `RaiseBoxedStdError` as the raiser and the wrapper |
 | `UseBoxedStdErrorType` | `ErrorTypeProviderComponent` | sets the context's `Error` to `cgp_error_std::Error` |
-| `RaiseBoxedStdError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | boxes a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display` detail in a `WrapError`; raises the formatted messages of `#[handle_error]` as a `StringError` holding their text, and wraps with their text |
-| `DebugBoxedStdError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises any `Debug` value as a `StringError` formatted with `{:?}`, and wraps a `Debug` detail in a `WrapError` |
-| `DisplayBoxedStdError` | `ErrorRaiserComponent`, `ErrorWrapperComponent` | raises any `Display` value as a `StringError` formatted with `{}`, and wraps a `Display` detail in a `WrapError` |
+| `RaiseBoxedStdError` | the raiser and wrapper keys, with a context and without one | boxes a standard error without formatting it, so `downcast_ref` still finds it; wraps a `Display` detail in a `WrapError`; raises the formatted messages of `#[handle_error]` as a `StringError` holding their text, and wraps with their text |
+| `DebugBoxedStdError` | the raiser and wrapper keys, with a context and without one | raises any `Debug` value as a `StringError` formatted with `{:?}`, and wraps a `Debug` detail in a `WrapError` |
+| `DisplayBoxedStdError` | the raiser and wrapper keys, with a context and without one | raises any `Display` value as a `StringError` formatted with `{}`, and wraps a `Display` detail in a `WrapError` |
 | `Error` | — | the boxed error type itself |
 | `StringError` | — | a standard error holding only a message |
 | `WrapError` | — | a standard error holding a detail message and the error it wraps, returned as its `source` |
+
+The raisers and wrappers go under `ErrorRaiserComponent` and `ErrorWrapperComponent`, and under
+`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`, which a `#[handle_error]`
+function with a receiver calls. Under the two keys with a context, a provider hands the call to the
+raiser or wrapper that the context wires under the plain key. The plain keys therefore need their
+providers too, and those decide how the error is built.
 
 A context in `DefaultNamespace` wires every error component to `UseBoxedStdError` in one entry. Its
 `#[handle_error]` functions then raise standard errors and formatted messages, and wrap them,
