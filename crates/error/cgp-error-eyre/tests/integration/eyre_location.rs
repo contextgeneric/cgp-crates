@@ -45,7 +45,7 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cgp.core.error.ErrorTypeProviderComponent: UseEyreErrorType,
-        @cgp.core.error.ErrorRaiserComponent.io::Error: RaiseEyreError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.io::Error: RaiseEyreError,
     }
 }
 

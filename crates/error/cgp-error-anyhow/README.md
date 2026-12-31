@@ -112,8 +112,11 @@ check_components! {
 }
 ```
 
-A context in `DefaultNamespace` writes the same entries under `@cgp.core.error`, such as
-`@cgp.core.error.ErrorRaiserComponent.String: DisplayAnyhowError`, and leaves out
+A context in `DefaultNamespace` writes the raiser and wrapper entries below `@cgp.core.error.raiser`
+or `@cgp.core.error.wrapper`, such as
+`@cgp.core.error.raiser.ErrorRaiserComponent.String: DisplayAnyhowError`. Where one provider serves
+a whole role, an entry on that path alone is enough, as in
+`@cgp.core.error.wrapper: RaiseAnyhowError`. Such a context leaves out
 `@cgp.core.error: UseAnyhowError`, since that entry overlaps every path that begins with it and
 fails with `E0119`.
 
